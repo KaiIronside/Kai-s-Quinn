@@ -1,0 +1,2579 @@
+<!doctype html>
+<!--
+EVERY WORD, BECOMING YOU.
+One continuous, reversible typography animation: flower → flying words → white fox → flying words.
+All subjects consist exclusively of the same moving multilingual phrase sprites.
+A shape playhead controls dispersal and assembly; words keep flowing when a completed form is held.
+Q / K / F seek to flower / cloud / fox. Optional original ambient music starts only when its note button is clicked.
+The slider scrubs the very same paths in either direction. Over the artwork, wheel up gently zooms in; wheel down zooms out.
+No scene cuts or silhouette crossfades.
+The phrase collection contains 100 languages. Usage can depend on gender/context.
+Language references: https://utalk.com/en/news/how-to-say-i-love-you-in-99-languages-infographic
+and https://en.wiktionary.org/wiki/I_love_you .
+Botanical reference: https://www.nparks.gov.sg/florafaunaweb/flora/1/9/1988 .
+Rename this file to index.html to host on GitHub Pages. No additional files are needed.
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040711">
+<meta name="description" content="Những lời yêu bay rồi tụ thành hoa quỳnh và cáo trắng trong một không gian 3D huyền ảo.">
+<title>Every word, becoming you.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23040711' width='64' height='64' rx='14'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='40' font-family='Georgia' fill='%23eee4ce'%3Eq%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: dark;
+  --ivory: #eee8dc;
+  --soft-gold: #d8c8a7;
+  --muted: #b0b8c6;
+  --edge: rgba(225, 222, 215, .11);
+  --sans: "Segoe UI", Arial, "Noto Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%; margin: 0; overflow: hidden;
+  background: #040711; color: var(--ivory); font-family: var(--sans);
+}
+button, input { font: inherit; }
+button {
+  color: inherit; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible, input:focus-visible {
+  outline: 1px solid #e9d8b8; outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+::selection { background: #d4c5a32d; }
+#scene {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  touch-action: none; cursor: grab; outline: none;
+}
+#scene:focus-visible { outline: none; }
+#scene.dragging { cursor: grabbing; }
+.poem {
+  position: absolute; z-index: 1;
+  top: max(32px, calc(env(safe-area-inset-top) + 18px));
+  left: 50%; transform: translateX(-50%); margin: 0;
+  white-space: nowrap; pointer-events: none;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px; font-style: italic; font-weight: 400; line-height: 1.4;
+  letter-spacing: .25px; color: rgba(231, 225, 214, .73);
+  text-shadow: 0 2px 24px #040711;
+}
+.icon {
+  display: block; width: 20px; height: 20px; fill: none;
+  stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* A quiet, permanently available control surface. The track looks delicate;
+   the complete slider and every button retain a 44px touch target. */
+.dock {
+  position: absolute; z-index: 3; left: 50%; transform: translateX(-50%);
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  width: min(408px, calc(100vw - 32px)); padding: 9px 12px 1px;
+  border: 1px solid var(--edge); border-radius: 21px;
+  background: linear-gradient(140deg, rgba(21, 25, 36, .86), rgba(9, 14, 24, .88));
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .23), inset 0 1px 0 rgba(255, 246, 226, .025);
+  user-select: none;
+}
+.dock-main { display: grid; grid-template-columns: 44px 1px minmax(0, 1fr); align-items: center; gap: 10px; }
+.play-button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid rgba(222, 210, 185, .13); border-radius: 50%;
+  background: rgba(225, 210, 182, .065); color: #e9ddc6;
+  transition: background .18s, border-color .18s;
+}
+.play-button:hover { background: rgba(225, 210, 182, .12); border-color: rgba(222, 210, 185, .25); }
+.play-button[aria-pressed="true"] { background: rgba(225, 210, 182, .10); }
+.dock-divider { width: 1px; height: 18px; background: rgba(213, 217, 225, .12); }
+.modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.mode {
+  min-width: 0; min-height: 44px; padding: 8px 6px;
+  border: 1px solid transparent; border-radius: 12px;
+  background: transparent; color: #b7bdc7; font-size: 14px; line-height: 1.2;
+  white-space: nowrap; letter-spacing: .05px;
+  transition: color .18s, background .18s, border-color .18s;
+}
+.mode:hover { background: rgba(235, 225, 207, .045); color: #eee6d7; }
+.mode[aria-pressed="true"] {
+  color: #f0e4cc; background: rgba(221, 204, 174, .085);
+  border-color: rgba(221, 204, 174, .105);
+}
+.timeline-wrap { position: relative; height: 44px; display: flex; align-items: center; padding: 0 5px; }
+.timeline {
+  --progress: 0%;
+  display: block; width: 100%; height: 44px; margin: 0; padding: 0;
+  -webkit-appearance: none; appearance: none; border: 0; border-radius: 8px;
+  background: transparent; cursor: ew-resize; touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.timeline::-webkit-slider-runnable-track {
+  height: 2px; border: 0; border-radius: 2px;
+  background: linear-gradient(90deg, #d9c6a4 0%, #d9c6a4 var(--progress), rgba(193, 202, 217, .19) var(--progress), rgba(193, 202, 217, .19) 100%);
+}
+.timeline::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 12px; height: 12px; margin-top: -5px;
+  border: 1px solid rgba(255, 249, 235, .55); border-radius: 50%;
+  background: #eadcc4; box-shadow: 0 0 0 5px rgba(236, 219, 190, .055);
+  transition: box-shadow .18s;
+}
+.timeline::-moz-range-track { height: 2px; border: 0; border-radius: 2px; background: rgba(193, 202, 217, .19); }
+.timeline::-moz-range-progress { height: 2px; border-radius: 2px; background: #d9c6a4; }
+.timeline::-moz-range-thumb {
+  width: 12px; height: 12px; border: 1px solid rgba(255, 249, 235, .55); border-radius: 50%;
+  background: #eadcc4; box-shadow: 0 0 0 5px rgba(236, 219, 190, .055);
+  transition: box-shadow .18s;
+}
+.timeline:hover::-webkit-slider-thumb, .timeline:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(236, 219, 190, .10); }
+.timeline:hover::-moz-range-thumb, .timeline:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 6px rgba(236, 219, 190, .10); }
+
+.help-button, .music-button {
+  position: absolute; z-index: 5;
+  top: max(21px, calc(env(safe-area-inset-top) + 9px));
+  right: max(22px, calc(env(safe-area-inset-right) + 12px));
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: none;
+  font-family: Georgia, "Times New Roman", serif; font-size: 17px; color: #b6bdcb;
+}
+.music-button { right: auto; left: max(22px, calc(env(safe-area-inset-left) + 12px)); }
+.music-button .icon { width: 18px; height: 18px; }
+.music-button:disabled { cursor: default; color: #707b8d; opacity: .6; }
+.help-button::before, .music-button::before {
+  content: ""; position: absolute; inset: 7px; z-index: -1;
+  border: 1px solid rgba(197, 207, 222, .14); border-radius: 50%;
+  background: rgba(13, 18, 29, .65); transition: border-color .18s, background .18s;
+}
+.help-button:hover::before, .help-button[aria-expanded="true"]::before { border-color: rgba(225, 211, 184, .30); background: rgba(25, 29, 40, .94); }
+.help-button:hover, .help-button[aria-expanded="true"] { color: #eee2cc; }
+.music-button:not(:disabled):hover::before, .music-button[aria-pressed="true"]::before { border-color: rgba(225, 211, 184, .30); background: rgba(25, 29, 40, .94); }
+.music-button:not(:disabled):hover, .music-button[aria-pressed="true"] { color: #eee2cc; }
+.help-panel {
+  position: absolute; z-index: 4;
+  top: max(78px, calc(env(safe-area-inset-top) + 66px));
+  right: max(26px, calc(env(safe-area-inset-right) + 16px));
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100vh - 108px); max-height: calc(100dvh - 108px);
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid rgba(212, 214, 222, .14); border-radius: 17px;
+  background: rgba(12, 17, 28, .95);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  box-shadow: 0 18px 52px rgba(0, 0, 0, .30);
+}
+.help-header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 7px 8px 0 19px; }
+.help-header h2 { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: .1px; color: #ebe3d5; }
+.close-help { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 11px; background: transparent; color: #a7b2c3; }
+.close-help:hover { background: rgba(224, 229, 240, .055); color: var(--ivory); }
+.close-help .icon { width: 17px; height: 17px; }
+.help-content { overflow-y: auto; overscroll-behavior: contain; padding: 4px 19px 17px; scrollbar-width: thin; scrollbar-color: #556075 transparent; }
+.help-intro { margin: 0 0 17px; font-size: 14px; line-height: 1.55; color: #aeb8c8; }
+.help-list { margin: 0; }
+.help-list dt { margin: 14px 0 3px; font-size: 14px; font-weight: 500; line-height: 1.45; color: #e0d6c4; }
+.help-list dt:first-child { margin-top: 0; }
+.help-list dd { margin: 0; font-size: 14px; line-height: 1.5; color: #aeb8c8; }
+.music-control { margin-top: 19px; padding-top: 16px; border-top: 1px solid rgba(214, 221, 233, .09); }
+.music-volume-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: #e0d6c4; }
+.music-volume-heading output { color: #aeb8c8; font-size: 13px; font-variant-numeric: tabular-nums; }
+.music-volume { --progress: 32%; }
+.music-volume:disabled { cursor: default; opacity: .4; }
+.music-help { margin: 0; color: #aeb8c8; font-size: 13px; line-height: 1.5; }
+.shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: 11px 16px; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(214, 221, 233, .09); }
+.shortcuts span { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; line-height: 1.5; color: #b9c1cd; }
+kbd { display: inline-block; min-width: 24px; padding: 2px 5px; border: 1px solid rgba(213, 214, 223, .12); border-radius: 5px; font: 12px var(--sans); line-height: 1.4; text-align: center; color: #dfd2b9; background: rgba(229, 219, 198, .035); }
+.reset-button {
+  width: 100%; min-height: 44px; margin-top: 18px; padding: 10px 12px;
+  border: 1px solid rgba(218, 207, 186, .15); border-radius: 10px;
+  background: rgba(220, 206, 179, .045); color: #d8cbb5; font-size: 14px;
+}
+.reset-button:hover { background: rgba(220, 206, 179, .08); color: #f0e3cc; }
+.no-script { position: absolute; top: 40%; left: 10%; right: 10%; margin: 0; text-align: center; color: #ddd; font-size: 16px; line-height: 1.6; }
+
+@media (max-width: 700px) {
+  .poem { top: max(34px, calc(env(safe-area-inset-top) + 19px)); font-size: 16px; letter-spacing: .1px; }
+  .dock { bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px)); padding: 8px 10px 1px; border-radius: 19px; }
+  .dock-main { gap: 8px; }
+  .mode { padding-left: 4px; padding-right: 4px; }
+  .help-button { top: max(22px, calc(env(safe-area-inset-top) + 10px)); right: max(10px, env(safe-area-inset-right)); }
+  .music-button { top: max(22px, calc(env(safe-area-inset-top) + 10px)); left: max(10px, env(safe-area-inset-left)); }
+  .help-panel { right: 16px; top: max(75px, calc(env(safe-area-inset-top) + 63px)); }
+}
+@media (max-height: 480px) {
+  .poem { top: max(14px, env(safe-area-inset-top)); font-size: 16px; }
+  .dock { bottom: max(9px, env(safe-area-inset-bottom)); padding-top: 6px; width: min(390px, calc(100vw - 32px)); }
+  .help-button, .music-button { top: max(2px, env(safe-area-inset-top)); }
+  .help-panel { top: max(52px, calc(env(safe-area-inset-top) + 50px)); max-height: calc(100vh - 62px); max-height: calc(100dvh - 62px); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" role="img" aria-label="Những lời yêu bay rồi tụ thành hoa quỳnh và cáo trắng trong không gian 3D. Chữ vẫn tiếp tục chảy khi giữ một hình. Kéo nhẹ hoặc dùng phím mũi tên để nhìn quanh. Dùng thanh tua để tiến, lùi; Q chọn hoa, K bung lời yêu, F chọn cáo. Space giữ hoặc tiếp tục vòng đổi hình. Cuộn nhẹ lên trên hình để phóng to, cuộn xuống để thu nhỏ. Cũng có thể dùng phím cộng, trừ hoặc chụm hai ngón.">Những lời yêu biến thành hoa quỳnh và cáo trắng.</canvas>
+<p class="poem">Every word, becoming you.</p>
+
+<section class="dock" id="dock" aria-label="Điều khiển animation">
+  <div class="dock-main">
+    <button class="play-button" id="pause-button" type="button" aria-pressed="false" aria-label="Giữ hình hiện tại; chữ tiếp tục chảy" aria-keyshortcuts="Space">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path id="pause-icon" d="M7 4v12M13 4v12"/></svg>
+      <span class="sr-only" id="pause-label">Giữ hình</span>
+    </button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <div class="modes" role="group" aria-label="Chọn một khoảnh khắc">
+      <button class="mode" id="flower-mode" type="button" aria-pressed="true" aria-label="Quinn — gather into the flower and hold" aria-keyshortcuts="Q">Quinn</button>
+      <button class="mode" id="scatter-mode" type="button" aria-pressed="false" aria-label="Azeria — release the words and hold" aria-keyshortcuts="K">Azeria</button>
+      <button class="mode" id="fox-mode" type="button" aria-pressed="false" aria-label="Foxy — gather into the white fox and hold" aria-keyshortcuts="F">Foxy</button>
+    </div>
+  </div>
+  <div class="timeline-wrap" id="timeline-wrap">
+    <input class="timeline" id="timeline" type="range" min="0" max="4000" step="1" value="0" aria-label="Tua animation" aria-describedby="scrub-hint">
+    <span class="sr-only" id="scrub-hint">Kéo chậm để tua tiến hoặc lùi và giữ lại một hình. Chữ vẫn chuyển động. Nhấn Phát để tiếp tục vòng đổi hình.</span>
+  </div>
+</section>
+
+<button class="music-button" id="music-button" type="button" aria-label="Bật nhạc nền" aria-pressed="false" aria-describedby="music-help" title="Bật nhạc nền" data-audio-state="off" data-level="0.00000">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path id="music-muted-mark" d="m3 3 18 18"/></svg>
+</button>
+<button class="help-button" id="help-button" type="button" aria-label="Hướng dẫn sử dụng" aria-expanded="false" aria-controls="help-panel"><span aria-hidden="true">?</span></button>
+<aside class="help-panel" id="help-panel" role="dialog" aria-modal="false" aria-labelledby="help-title" hidden>
+  <div class="help-header">
+    <h2 id="help-title">Chậm một chút thôi.</h2>
+    <button class="close-help" id="close-help" type="button" aria-label="Đóng hướng dẫn"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+  </div>
+  <div class="help-content">
+    <p class="help-intro">Chọn Quinn, Azeria hoặc Foxy để giữ một hình. Chữ vẫn chảy qua từng đường nét. Nhấn nút phát để tiếp tục vòng đổi hình.</p>
+    <dl class="help-list">
+      <dt>Kéo nhẹ trên hình</dt>
+      <dd>Xoay góc nhìn và giữ hình để ngắm; những dòng chữ vẫn chuyển động.</dd>
+      <dt>Kéo thanh tua</dt>
+      <dd>Tiến hoặc lùi đến khoảnh khắc bạn thích.</dd>
+      <dt>Con lăn chuột</dt>
+      <dd>Đặt chuột trên hình: cuộn nhẹ lên để phóng to, xuống để thu nhỏ. Hình được giữ lại, chữ vẫn chảy.</dd>
+      <dt>Phóng to, thu nhỏ</dt>
+      <dd>Dùng phím + / − hoặc chụm hai ngón.</dd>
+    </dl>
+    <div class="music-control">
+      <div class="music-volume-heading"><label for="music-volume">Âm lượng nhạc nền</label><output id="music-volume-value" for="music-volume">32%</output></div>
+      <input class="timeline music-volume" id="music-volume" type="range" min="0" max="100" step="1" value="32" aria-label="Âm lượng nhạc nền" aria-describedby="music-help">
+      <p class="music-help" id="music-help">Nhạc nền tắt sẵn. Chạm nốt nhạc ở góc để bật.</p>
+    </div>
+    <div class="shortcuts" aria-label="Phím tắt">
+      <span><kbd>Q</kbd> Quinn</span>
+      <span><kbd>K</kbd> Azeria</span>
+      <span><kbd>F</kbd> Foxy</span>
+      <span><kbd>Space</kbd> Giữ / đổi hình</span>
+    </div>
+    <button class="reset-button" id="reset-button" type="button">Góc nhìn ban đầu</button>
+  </div>
+</aside>
+
+<p class="sr-only" id="status" role="status" aria-live="polite"></p>
+<p class="sr-only" id="music-status" role="status" aria-live="polite"></p>
+<noscript><p class="no-script">Bật JavaScript để xem những lời yêu chuyển động.</p></noscript>
+<script>
+/*
+ * Hoa quỳnh as a three-dimensional sculpture of text strands.
+ * Only target geometry is supplied here: no filled meshes, outlines or images.
+ * Coordinates use +Y up, +Z toward the face of the flower.
+ */
+(function () {
+  'use strict';
+  const PI = Math.PI;
+  const TAU = PI * 2;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const scale = (v, n) => [v[0] * n, v[1] * n, v[2] * n];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = v => {
+    const length = Math.hypot(v[0], v[1], v[2]) || 1;
+    return scale(v, 1 / length);
+  };
+  const sample = (count, fn) => Array.from({ length: count }, (_, i) => {
+    const p = fn(i / (count - 1));
+    return p.map(v => Math.round(v * 10000) / 10000);
+  });
+  const cubic = (a, b, c, d, t) => {
+    const q = 1 - t;
+    return [0, 1, 2].map(k => q * q * q * a[k] + 3 * q * q * t * b[k] + 3 * q * t * t * c[k] + t * t * t * d[k]);
+  };
+  const curve = controls => t => cubic(controls[0], controls[1], controls[2], controls[3], t);
+  const tangent = (fn, t) => unit(sub(fn(Math.min(1, t + .001)), fn(Math.max(0, t - .001))));
+  const frameAt = (fn, t) => {
+    const along = tangent(fn, t);
+    let across = cross(along, [0, 0, 1]);
+    if (Math.hypot(...across) < .05) across = cross(along, [0, 1, 0]);
+    across = unit(across);
+    return [across, unit(cross(along, across))];
+  };
+  function lancet(t, a = 1.55, b = .95) {
+    // The broadest point is just beyond the middle; both ends meet sharply.
+    if (t <= 0 || t >= 1) return 0;
+    const mode = a / (a + b);
+    return Math.pow(t, a) * Math.pow(1 - t, b) / (Math.pow(mode, a) * Math.pow(1 - mode, b));
+  }
+  function tint(base, amount) {
+    return base.map(v => Math.round(clamp(v + amount, 0, 255)));
+  }
+  function surfaceNormals(count, surface, u) {
+    return sample(count, t => {
+      // A pointed tip collapses all cross-strands to one point. Evaluate its
+      // limiting normal just inside the surface instead of returning zero.
+      t = clamp(t, .003, .997);
+      const along = sub(surface(t + .002, u), surface(t - .002, u));
+      const across = sub(surface(t, u + .002), surface(t, u - .002));
+      return unit(cross(along, across));
+    });
+  }
+  function frontNormals(points) {
+    return points.map((_, i) => {
+      const along = unit(sub(points[Math.min(points.length - 1, i + 1)], points[Math.max(0, i - 1)]));
+      let side = cross(along, [0, 0, 1]);
+      if (Math.hypot(...side) < .02) side = cross(along, [0, 1, 0]);
+      return unit(cross(side, along));
+    });
+  }
+
+  window.createTextQuynhGeometry = function () {
+    const strands = [];
+    const CY = 82;
+    const addStrand = (kind, layer, color, points, textCount, normals) => {
+      strands.push({ kind, layer, color, points, textCount, normals: normals || frontNormals(points) });
+    };
+
+    // A real curved tube, with its text lines distributed around the surface.
+    // It passes behind the corolla and joins the back of the open throat.
+    const stemSegments = [
+      [[35, -330, -76], [69, -252, -85], [27, -207, -61], [18, -151, -47]],
+      [[18, -151, -47], [9, -111, -35], [52, -84, -38], [68, -45, -49]],
+      [[68, -45, -49], [103, 8, -70], [17, 30, -65], [0, 73, -57]]
+    ];
+    const stemLine = t => {
+      const segment = Math.min(2, Math.floor(t * 3));
+      const local = t === 1 ? 1 : t * 3 - segment;
+      return cubic(...stemSegments[segment], local);
+    };
+    for (let line = 0; line < 9; line++) {
+      const phase = TAU * line / 9;
+      addStrand('stem', 0, tint([99, 149, 118], 11 * Math.cos(phase)), sample(40, t => {
+        const center = stemLine(t);
+        const [n, b] = frameAt(stemLine, t);
+        const radius = 4.6 + 1.7 * Math.sin(PI * t) + .8 * (1 - t);
+        const angle = phase + .55 * t;
+        return add(center, add(scale(n, Math.cos(angle) * radius), scale(b, Math.sin(angle) * radius)));
+      }), 7, sample(40, t => {
+        const [n, b] = frameAt(stemLine, t);
+        const angle = phase + .55 * t;
+        return add(scale(n, Math.cos(angle)), scale(b, Math.sin(angle)));
+      }));
+    }
+
+    // Epiphyllum has flattened, gently scalloped cactus stems. Each segment is
+    // a curved, twisted ribbon made only of parallel language strands.
+    const leaves = [
+      {
+        controls: [[20, -171, -49], [71, -148, -26], [145, -77, 5], [212, -58, 10]],
+        width: 29, tilt: .45, scallops: 5.5, color: [94, 149, 113]
+      },
+      {
+        controls: [[36, -251, -72], [-31, -231, -64], [-129, -204, -25], [-193, -153, -31]],
+        width: 28, tilt: -.42, scallops: 6.5, color: [86, 133, 105]
+      },
+      {
+        controls: [[24, -122, -43], [-16, -108, -51], [-65, -60, -69], [-112, -68, -67]],
+        width: 20, tilt: -.58, scallops: 4.5, color: [100, 150, 111]
+      },
+      {
+        controls: [[43, -282, -76], [77, -292, -60], [129, -316, -45], [175, -320, -44]],
+        width: 21, tilt: .6, scallops: 4, color: [85, 134, 106]
+      }
+    ];
+    leaves.forEach((leaf, leafIndex) => {
+      const centerline = curve(leaf.controls);
+      const surface = (t, u) => {
+        const center = centerline(t);
+        const along = tangent(centerline, t);
+        const flatNormal = unit([-along[1], along[0], 0]);
+        const tilt = leaf.tilt + .36 * Math.sin(PI * t);
+        const widthAxis = add(scale(flatNormal, Math.cos(tilt)), [0, 0, Math.sin(tilt)]);
+        const scallop = 1 + .085 * Math.sin(TAU * leaf.scallops * t + leafIndex * .7) * Math.sin(PI * t);
+        const width = leaf.width * lancet(t, .88, .95) * scallop;
+        const point = add(center, scale(widthAxis, u * width));
+        // The raised edge and shallow central channel survive a side view.
+        point[2] += (u * u - .35) * 8 * Math.sin(PI * t);
+        return point;
+      };
+      for (let line = 0; line < 9; line++) {
+        const u = line / 4 - 1;
+        addStrand('leaf', 0, tint(leaf.color, 12 * (1 - u * u) - 3 * Math.sin(line + leafIndex)), sample(36, t => surface(t, u)), leafIndex === 2 || leafIndex === 3 ? 2 : 3, surfaceNormals(36, surface, u));
+      }
+    });
+
+    // Long narrow recurved sepals sit behind the ivory corolla. Three text
+    // lines per sepal give them a tapered, almost grass-like silhouette.
+    for (let i = 0; i < 18; i++) {
+      const angle = TAU * i / 18 + .065;
+      const reach = 263 + 13 * Math.sin(angle) + 9 * Math.sin(i * 2.17);
+      const twist = .055 * Math.sin(i * 2.4);
+      const surface = (t, u) => {
+        const theta = angle + twist * t * t;
+        const radius = 13 + (reach - 13) * (.9 * t + .1 * t * t);
+        const width = (3.2 + .7 * Math.sin(i)) * lancet(t, 1, 1.1);
+        const lateral = u * width + 8 * Math.sin(i * 2.1) * t * t;
+        return [
+          Math.cos(theta) * radius - Math.sin(theta) * lateral,
+          CY + Math.sin(theta) * radius + Math.cos(theta) * lateral,
+          -65 + 27 * Math.sin(PI * t) + 30 * t - 43 * t * t * t + u * u * Math.sin(PI * t)
+        ];
+      };
+      for (let line = 0; line < 3; line++) {
+        const u = line - 1;
+        addStrand('sepal', 0, tint([166, 178, 126], 8 * Math.cos(i * 1.7) - 4 * Math.abs(u)), sample(34, t => surface(t, u)), 4, surfaceNormals(34, surface, u));
+      }
+    }
+
+    // Three irregular whorls. The base is deep inside the throat; each petal
+    // flares out, rises toward the viewer, then curls gently back at its tip.
+    // Cross-sections are cupped as well, so these are surfaces in XYZ, not
+    // a flat radial drawing extruded or rotated in CSS.
+    const whorls = [
+      { count: 14, offset: .19, reach: 224, heightBias: 20, halfWidth: 27, baseRadius: 20, baseZ: -54, arch: 96, archSpan: .88, forward: 39, edgeLift: 11, tipCurl: 14, color: [206, 221, 216] },
+      { count: 10, offset: .43, reach: 188, heightBias: 15, halfWidth: 32, baseRadius: 17, baseZ: -40, arch: 99, archSpan: .76, forward: 42, edgeLift: 14, tipCurl: 8, color: [231, 236, 222] },
+      { count: 8, offset: -.09, reach: 131, heightBias: 12, halfWidth: 25, baseRadius: 13, baseZ: -25, arch: 89, archSpan: .58, forward: 44, edgeLift: 16, tipCurl: 5, color: [247, 242, 216] }
+    ];
+    whorls.forEach((whorl, layer) => {
+      for (let i = 0; i < whorl.count; i++) {
+        const theta0 = TAU * i / whorl.count + whorl.offset + .025 * Math.sin(i * 2.7 + layer);
+        const reach = whorl.reach + whorl.heightBias * Math.sin(theta0) + 11 * Math.sin(i * 2.23 + layer * 1.8);
+        const halfWidth = whorl.halfWidth + 4 * Math.sin(i * 1.91 + layer);
+        const twist = .07 * Math.sin(i * 2.36 + layer * 1.4);
+        const sideBend = 9 * Math.sin(i * 1.49 + layer);
+        const lines = layer === 0 && Math.sin(theta0) > .45 ? 11 : 9;
+        const surface = (t, u) => {
+          const theta = theta0 + twist * Math.pow(t, 1.35) + .009 * Math.sin(TAU * t + i) * Math.sin(PI * t);
+          const radius = whorl.baseRadius + (reach - whorl.baseRadius) * (.89 * t + .11 * t * t);
+          const width = halfWidth * lancet(t, 1.6, .95);
+          const lateral = u * width + sideBend * t * t;
+          const fold = whorl.edgeLift * u * u * Math.pow(Math.sin(PI * t), .85);
+          const tip = Math.pow(Math.max(0, (t - .78) / .22), 2) * whorl.tipCurl;
+          const z = whorl.baseZ + whorl.arch * Math.sin(PI * whorl.archSpan * t) + whorl.forward * t + fold - tip
+            + 3.2 * Math.sin(TAU * t + i * 1.3) * Math.sin(PI * t) + 5 * Math.sin(i * 1.8 + layer) * t;
+          return [
+            Math.cos(theta) * radius - Math.sin(theta) * lateral,
+            CY + Math.sin(theta) * radius + Math.cos(theta) * lateral,
+            z
+          ];
+        };
+        for (let line = 0; line < lines; line++) {
+          const u = line * 2 / (lines - 1) - 1;
+          addStrand('petal', layer + 1, tint(whorl.color, 9 * (1 - u * u) + 4 * Math.sin(i * 2.1) - 5), sample(36, t => surface(t, u)), layer === 2 ? 2 : 3, surfaceNormals(36, surface, u));
+        }
+      }
+    });
+
+    // Individual filaments bow forward from the bottom of the hollow cup.
+    // The golden heads are little closed text strands, not drawn circles.
+    for (let i = 0; i < 38; i++) {
+      const a = i * 2.399963229728653;
+      const radius = 38 + (i % 7) * 8.2;
+      const end = [Math.cos(a) * radius, CY + Math.sin(a) * radius * .81, 106 + 26 * Math.sin(i * 1.71) + (i % 3) * 5];
+      const start = [Math.sin(i * 1.8) * 5, CY + Math.cos(i * 1.63) * 5, -27 + i % 4];
+      const controls = [
+        start,
+        [start[0] + end[0] * .12, CY + (end[1] - CY) * .15 + 5, 22],
+        [end[0] * .76 + 4 * Math.sin(i), CY + (end[1] - CY) * .71 + 9, end[2] + 14],
+        end
+      ];
+      addStrand('stamen', 4, tint([238, 226, 174], 7 * Math.sin(i * 2.2)), sample(30, curve(controls)), 2);
+      if (i % 3 !== 1) {
+        const rotation = a + .55;
+        addStrand('stamen', 5, tint([224, 192, 121], 9 * Math.cos(i)), sample(24, t => {
+          const x = Math.cos(TAU * t) * 1.8;
+          const y = Math.sin(TAU * t) * 3.8;
+          return [end[0] + x * Math.cos(rotation) - y * Math.sin(rotation), end[1] + x * Math.sin(rotation) + y * Math.cos(rotation), end[2] + 1.2 * Math.cos(TAU * t)];
+        }), 1);
+      }
+    }
+
+    // A raised style and a nine-fingered stigma, all made of text lines.
+    // The +Z extension is deliberate: orbiting the flower reveals the trumpet.
+    const styleCurve = curve([[-5, CY - 2, -25], [-15, CY + 23, 28], [2, CY + 24, 135], [22, CY + 19, 176]]);
+    for (let line = 0; line < 3; line++) {
+      const angle = TAU * line / 3;
+      addStrand('stamen', 5, [221, 236, 187], sample(36, t => {
+        const [n, b] = frameAt(styleCurve, t);
+        return add(styleCurve(t), add(scale(n, Math.cos(angle) * 1.8), scale(b, Math.sin(angle) * 1.8)));
+      }), 3);
+    }
+    const crown = [22, CY + 19, 176];
+    for (let i = 0; i < 9; i++) {
+      const angle = TAU * i / 9 + .13;
+      const reach = 19 + 4 * Math.sin(i * 2.37);
+      const dx = Math.cos(angle) * reach;
+      const dy = Math.sin(angle) * reach * .88;
+      const controls = [
+        crown,
+        [crown[0] + dx * .35 - Math.sin(angle) * 3, crown[1] + dy * .5, crown[2] + 7],
+        [crown[0] + dx * 1.08, crown[1] + dy * 1.08, crown[2] + 5],
+        [crown[0] + dx - Math.sin(angle) * 3, crown[1] + dy + Math.cos(angle) * 3, crown[2] - 2]
+      ];
+      addStrand('stamen', 6, [251, 241, 191], sample(24, curve(controls)), 1);
+    }
+    return strands;
+  };
+})();
+
+/*
+ * A resting moon fox, made solely from curved three-dimensional text strands.
+ * Fur is laid in staggered directional locks, not pole-to-pole wire meridians.
+ * The eyes sit on the cheek surface; the tail wraps low around the paws in XZ.
+ * No renderer, assets, painted masks or camera-dependent geometry are used.
+ */
+(function () {
+  'use strict';
+  const PI = Math.PI, TAU = PI * 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const add = (a, b) => a.map((v, i) => v + b[i]);
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  const mul = (v, n) => v.map(a => a * n);
+  const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = v => mul(v, 1 / (Math.hypot(...v) || 1));
+  const cubic = (a, b, c, d, t) => {
+    const q = 1 - t;
+    return a.map((_, i) => q * q * q * a[i] + 3 * q * q * t * b[i] + 3 * q * t * t * c[i] + t * t * t * d[i]);
+  };
+  const curve = points => t => cubic(...points, t);
+  const smooth = t => t * t * (3 - 2 * t);
+  const tint = (rgb, amount) => rgb.map(v => Math.round(clamp(v + amount, 0, 255)));
+
+  // y, center-x, center-z, half-width, half-depth. Smooth lofts give a fox's
+  // wide cheek bones, tapered jaw and sloping shoulders without a round globe.
+  const HEAD = [
+    [72, -25, 30, 30, 22], [94, -25, 21, 59, 43],
+    [125, -25, 5, 103, 59], [158, -24, 0, 91, 56],
+    [187, -23, -4, 70, 40], [207, -23, -5, 27, 16]
+  ];
+  const BODY = [
+    [-142, -20, -12, 65, 45], [-91, -19, -22, 103, 68],
+    [-25, -18, -22, 98, 69], [30, -20, -12, 76, 54],
+    [68, -22, -4, 48, 37], [91, -24, 1, 32, 25]
+  ];
+  function profile(table, y) {
+    let i = 0;
+    y = clamp(y, table[0][0], table[table.length - 1][0]);
+    while (i < table.length - 2 && table[i + 1][0] < y) i++;
+    const a = table[i], b = table[i + 1];
+    const t = smooth((y - a[0]) / (b[0] - a[0]));
+    return [y, ...a.slice(1).map((v, k) => mix(v, b[k + 1], t))];
+  }
+  function loft(table, y, phi) {
+    const p = profile(table, y);
+    return [p[1] + p[3] * Math.sin(phi), p[0], p[2] + p[4] * Math.cos(phi)];
+  }
+  function loftNormal(table, y, phi) {
+    const minimum = table[0][0], maximum = table[table.length - 1][0];
+    y = clamp(y, minimum + .03, maximum - .03);
+    const a = sub(loft(table, y, phi + .002), loft(table, y, phi - .002));
+    const b = sub(loft(table, y + .025, phi), loft(table, y - .025, phi));
+    return unit(cross(a, b));
+  }
+  function front(table, fraction, y) {
+    return loft(table, y, Math.asin(clamp(fraction, -.995, .995)));
+  }
+  function frontNormal(table, fraction, y) {
+    return loftNormal(table, y, Math.asin(clamp(fraction, -.995, .995)));
+  }
+  function normalFromSurface(surface, t, u, hint) {
+    t = clamp(t, .0021, .9979);
+    const a = sub(surface(t, u + .002), surface(t, u - .002));
+    const b = sub(surface(t + .002, u), surface(t - .002, u));
+    let n = cross(a, b);
+    if (Math.hypot(...n) < .000001) n = hint;
+    n = unit(n);
+    return dot(n, hint) < 0 ? mul(n, -1) : n;
+  }
+
+  window.createTextFoxGeometry = function () {
+    const strands = [];
+    const IVORY = [241, 242, 232], SNOW = [249, 246, 232], SILVER = [219, 228, 236];
+    const BLUSH = [236, 207, 204], SLATE = [177, 188, 205];
+    const faceLandmarks = {};
+
+    // Only the tiny eyelid seam is left free of fur. There are no oval sockets,
+    // projected viewing tunnels or cuts through the rear of the head.
+    const eyeGap = point => {
+      if (point[1] < 139 || point[1] > 175 || point[2] < 25) return false;
+      for (const side of [-1, 1]) {
+        const dx = point[0] - (-24 + side * 42);
+        if (Math.abs(dx) > 17) continue;
+        const t = clamp((dx + 16) / 32, 0, 1);
+        const eyelidY = 153 + 6.8 * Math.sin(PI * t) + side * .035 * dx;
+        if (Math.abs(point[1] - eyelidY) < 2.2) return true;
+      }
+      return false;
+    };
+
+    function emit(kind, part, layer, rgb, pointAt, normalAt, count = 32, clip) {
+      let points = [], normals = [];
+      const finish = () => {
+        let length = 0;
+        for (let i = 1; i < points.length; i++) length += Math.hypot(...sub(points[i], points[i - 1]));
+        if (points.length > 1 && length > 13) strands.push({ kind, part, layer, color: rgb, points, normals, textCount: Math.max(1, Math.round(length / 34)) });
+        points = []; normals = [];
+      };
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1), p = pointAt(t);
+        if (clip && clip(p)) finish();
+        else { points.push(p); normals.push(unit(normalAt(t))); }
+      }
+      finish();
+    }
+    function loftLock(kind, part, table, layer, rgb, yAt, phiAt, count = 32, clip) {
+      emit(kind, part, layer, rgb, t => loft(table, yAt(t), phiAt(t)), t => loftNormal(table, yAt(t), phiAt(t)), count, clip);
+    }
+    function faceLock(kind, rgb, yAt, fractionAt, count = 32, extra = 0) {
+      emit(kind, 'face-fur', 4, rgb, t => {
+        const p = front(HEAD, fractionAt(t), yAt(t));
+        return add(p, mul(frontNormal(HEAD, fractionAt(t), yAt(t)), extra));
+      }, t => frontNormal(HEAD, fractionAt(t), yAt(t)), count, kind === 'eye' ? null : eyeGap);
+    }
+
+    // Compact shoulders and belly. The front locks fan diagonally down and
+    // outward; lateral locks sweep around the flanks in gentle S-curves.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 12; i++) {
+        const zone = Math.floor(i / 4), u = (i % 4) / 3;
+        const y0 = [78, 27, -42][zone] - 14 * u + 3 * Math.sin(i * 1.7);
+        const y1 = [-24, -91, -136][zone] + 24 * u + 3 * Math.cos(i * 1.3);
+        const yAt = t => mix(y0, y1, t) + 13 * Math.sin(PI * t);
+        const fAt = t => side * (mix(.015 + .44 * u, .32 + .56 * u, smooth(t)) + .09 * Math.sin(PI * t));
+        emit('cream', 'chest', 1, tint(SNOW, -4 * u), t => front(BODY, fAt(t), yAt(t)), t => frontNormal(BODY, fAt(t), yAt(t)), 36);
+      }
+      for (let i = 0; i < 12; i++) {
+        const u = i / 11;
+        const basePhi = side > 0 ? .88 + .93 * u : TAU - .88 - .93 * u;
+        const y0 = 69 - 24 * u + 6 * Math.sin(i * 1.2);
+        const y1 = -136 + 26 * u + 4 * Math.sin(i * 1.7);
+        loftLock('fox', 'flank', BODY, 1, tint(IVORY, -6 + 5 * Math.cos(basePhi)),
+          t => mix(y0, y1, t) + 12 * Math.sin(PI * t),
+          t => basePhi + side * (.33 * Math.sin(PI * t) - .18 * t), 36);
+      }
+    }
+    // Short overlapping center-bib locks fill the chest between the longer
+    // diagonal flank fields, including the soft connection below the chin.
+    for (let zone = 0; zone < 3; zone++) {
+      for (let j = 0; j < 6; j++) {
+        const i = zone * 6 + j, u = -1 + 2 * j / 5;
+        const y0 = [88, 31, -27][zone] - 7 * Math.abs(u) + 2 * Math.sin(i * 1.7);
+        const y1 = [19, -53, -129][zone] + 4 * Math.cos(i * 1.3);
+        const f0 = .39 * u;
+        const f1 = clamp(.43 * u + .16 * Math.sin(i * 1.9 + .4), -.59, .59);
+        const yAt = t => mix(y0, y1, t) + 4 * Math.sin(PI * t);
+        const fAt = t => mix(f0, f1, smooth(t)) + .055 * Math.sin(PI * t) * Math.cos(i * 1.3);
+        emit('cream', 'chest', 2, SNOW, t => front(BODY, fAt(t), yAt(t)), t => frontNormal(BODY, fAt(t), yAt(t)), 32);
+      }
+    }
+    // Fine overlapping bib arcs keep the sitting chest soft and full between
+    // its longer fur locks. Every arc lies on the same three-dimensional loft.
+    for (let row = 0; row < 24; row++) {
+      const y = -127 + row * 8.5;
+      const yAt = t => y + 5 * Math.sin(PI * t) + 2 * Math.sin(t * TAU + row * .7);
+      const fAt = t => mix(-.89, .89, t);
+      emit('cream', 'chest', 2, SNOW,
+        t => front(BODY, fAt(t), yAt(t)), t => frontNormal(BODY, fAt(t), yAt(t)), 40);
+    }
+    for (let i = 0; i < 12; i++) {
+      const phi = 1.87 + i * 2.53 / 11;
+      const y0 = 77 - 16 * Math.sin(i * .8), y1 = -129 + 10 * Math.cos(i * .9);
+      loftLock('fox', 'back', BODY, 0, tint(SILVER, 4 * Math.sin(i)),
+        t => mix(y0, y1, t), t => phi + .24 * Math.sin(PI * t) - .15 * t, 34);
+    }
+    for (let i = 0; i < 6; i++) {
+      const y = -101 - i * 6;
+      loftLock('fox', 'haunch', BODY, 1, SILVER,
+        t => y + 7 * Math.sin(PI * t), t => mix(-1.37, 1.39, t) + .025 * i, 34);
+    }
+
+    // Forehead locks and cheek fans are short and oblique. The staggered ends
+    // follow fox fur directions, leaving the eyes readable without a striped
+    // spherical cap or a single point where all the text meets.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 10; i++) {
+        const u = i / 9;
+        const y0 = 194 + 8 * Math.sin(i * 1.7), y1 = 162 + 18 * u + 2 * Math.sin(i);
+        faceLock('cream', tint(SNOW, -3 * u),
+          t => mix(y0, y1, t) + 4 * Math.sin(PI * t),
+          t => side * (mix(.025 + .44 * u, .16 + .69 * u, smooth(t)) + .035 * Math.sin(PI * t)), 30);
+      }
+      for (let i = 0; i < 10; i++) {
+        const u = i / 9;
+        const y0 = 155 + 13 * u + 2 * Math.sin(i * 1.6), y1 = 99 + 38 * u;
+        faceLock('cream', tint(IVORY, 3 * u),
+          t => mix(y0, y1, t) - 5 * Math.sin(PI * t),
+          t => side * (mix(.48 + .25 * u, .84 + .14 * u, smooth(t)) + .035 * Math.sin(PI * t)), 32);
+      }
+      for (let i = 0; i < 6; i++) {
+        const u = i / 5;
+        const y0 = 99 + 24 * u, y1 = 113 + 28 * u;
+        faceLock('cream', SNOW,
+          t => mix(y0, y1, t) + 4 * Math.sin(PI * t),
+          t => side * mix(.10 + .16 * u, .87 + .10 * u, smooth(t)), 30);
+      }
+    }
+    // The center of the face also has real fur coverage. These three soft,
+    // overlapping fields run from the forehead through the eye surrounds to
+    // the chin, avoiding only the very narrow anatomical eyelid seam.
+    for (let zone = 0; zone < 3; zone++) {
+      for (let j = 0; j < 8; j++) {
+        const i = zone * 8 + j, u = -1 + 2 * j / 7;
+        const y0 = [186, 163, 141][zone] + 4 * Math.sin(i * 1.63);
+        const y1 = [149, 121, 96][zone] + 3 * Math.cos(i * 1.17);
+        const f0 = .47 * u;
+        const f1 = clamp(.49 * u + .15 * Math.sin(i * 1.91 + zone), -.61, .61);
+        faceLock('cream', SNOW,
+          t => mix(y0, y1, t) + 3.5 * Math.sin(PI * t),
+          t => mix(f0, f1, smooth(t)) + .045 * Math.sin(PI * t) * Math.cos(i * 1.4), 32);
+      }
+    }
+    // Closely spaced cheek arcs give the small face continuous text coverage.
+    // This also leaves the short, attached eyelids readable within soft fur.
+    for (let row = 0; row < 35; row++) {
+      const y = 95 + row * 2.95;
+      faceLock('cream', SNOW,
+        t => y + 3 * Math.sin(PI * t) + 1.5 * Math.sin(t * TAU + row * .6),
+        t => mix(-.89, .89, t), 44);
+    }
+    for (let i = 0; i < 16; i++) {
+      const band = Math.floor(i / 8), j = i % 8;
+      const phi = 1.04 + j * (TAU - 2.08) / 7 + band * .045;
+      const y0 = (band ? 163 : 197) + 7 * Math.sin(i * 1.17);
+      const y1 = (band ? 85 : 124) + 14 * (.5 + .5 * Math.cos(i * 1.53));
+      loftLock('fox', 'head-back', HEAD, 2, tint(IVORY, -10 + 6 * Math.cos(phi)),
+        t => mix(y0, y1, t) + 5 * Math.sin(PI * t),
+        t => phi + .26 * Math.sin(PI * t) * Math.sin(phi) - .12 * t, 34);
+    }
+    for (let i = 0; i < 6; i++) {
+      const y = 184 + i * 3.2;
+      loftLock('fox', 'crown', HEAD, 3, tint(IVORY, -i),
+        t => y + 5 * Math.sin(PI * t), t => mix(-1.24, 1.20, t) + .05 * Math.sin(PI * t), 32, eyeGap);
+    }
+
+    // Proportional triangular ears. Only the two rim locks reach the exact
+    // tip; interior and back fur stop at staggered heights for a soft edge.
+    const ears = [
+      { x: -82, y: 183, z: 18, width: 28, height: 70, lean: -9, back: -12 },
+      { x: 35, y: 185, z: 20, width: 27, height: 67, lean: 10, back: -9 }
+    ];
+    ears.forEach(ear => {
+      const earSurface = (t, u) => {
+        const width = ear.width * Math.pow(1 - t, .86);
+        return [ear.x + ear.lean * t + u * width, ear.y + ear.height * t, ear.z + ear.back * t + 9 * (u * u - .5) * Math.sin(PI * t)];
+      };
+      const back = (t, u) => {
+        const p = earSurface(t, u);
+        p[2] -= 5 * Math.pow(1 - t, .7) + 2 * Math.sin(PI * t);
+        return p;
+      };
+      for (let i = 0; i < 6; i++) {
+        const u = -1 + i * 2 / 5, start = .025 + (i % 3) * .025, end = .88 + .025 * (i % 4);
+        emit('fox', 'ear-back', 3, IVORY, t => back(mix(start, end, t), u), t => normalFromSurface(back, mix(start, end, t), u, [0, 0, -1]), 28);
+      }
+      for (let i = 0; i < 5; i++) {
+        const u = -.70 + .35 * i, start = .18 + .025 * (i % 2), end = .88 + .025 * (i % 3);
+        emit('blush', 'inner-ear', 4, tint(BLUSH, 4 * Math.abs(u)), t => earSurface(mix(start, end, t), u), t => normalFromSurface(earSurface, mix(start, end, t), u, [0, 0, 1]), 28);
+      }
+      for (const u of [-1, 1]) {
+        emit('cream', 'ear-rim', 4, SNOW, t => earSurface(t, u), t => normalFromSurface(earSurface, t, u, [0, 0, 1]), 32);
+      }
+    });
+
+    // Short, forward-tapered muzzle. Its upper bridge meets the forehead; its
+    // side fur fans back into the cheeks rather than making a round snout disc.
+    const muzzleCenter = t => [-25 - 3 * t, 121 - 11 * t, 53 + 53 * t];
+    const muzzle = (t, phi) => {
+      const c = muzzleCenter(t);
+      const width = 8 + 26 * Math.pow(1 - t, .82), height = 6 + 17 * Math.pow(1 - t, .86);
+      return [c[0] + width * Math.sin(phi), c[1] + height * Math.cos(phi), c[2]];
+    };
+    for (let i = 0; i < 14; i++) {
+      const phi0 = TAU * i / 14, start = .035 + .035 * (i % 3), end = .76 + .055 * (i % 4);
+      const at = t => mix(start, Math.min(.97, end), t), angle = t => phi0 + .08 * Math.sin(PI * t);
+      emit('cream', 'muzzle-fur', 5, SNOW, t => muzzle(at(t), angle(t)), t => normalFromSurface(muzzle, at(t), angle(t), sub(muzzle(at(t), angle(t)), muzzleCenter(at(t)))), 30);
+    }
+
+    // Surface-attached closed eyes. The point and its normal both come from
+    // the same head surface at every sample, so neither eye floats in orbit.
+    for (const side of [-1, 1]) {
+      const cx = -24 + side * 42;
+      for (let row = 0; row < 3; row++) {
+        const xy = t => [cx - 16 + 32 * t, 153 + 6.8 * Math.sin(PI * t) + (row - 1) * 1.5 + side * .035 * (-16 + 32 * t)];
+        const coords = t => {
+          const [x, y] = xy(t), p = profile(HEAD, y);
+          return [(x - p[1]) / p[3], y];
+        };
+        const point = t => {
+          const [f, y] = coords(t), n = frontNormal(HEAD, f, y);
+          return add(front(HEAD, f, y), mul(n, 1.15));
+        };
+        emit('eye', 'closed-eye', 7, SLATE, point, t => { const [f, y] = coords(t); return frontNormal(HEAD, f, y); }, 32);
+        if (row === 1) faceLandmarks[side < 0 ? 'leftEye' : 'rightEye'] = point(.5);
+      }
+    }
+
+    // Tiny rounded triangular nose and two restrained smile seams, anchored
+    // at the muzzle tip. Muted slate gives definition without large open eyes.
+    const noseCurve = [
+      [[-7, 3], [-4, 5], [4, 5], [7, 3]],
+      [[7, 3], [8, 0], [3, -4], [0, -4.7]],
+      [[0, -4.7], [-3, -5], [-8, 0], [-7, 3]]
+    ];
+    for (let ring = 0; ring < 2; ring++) {
+      const scale = 1 - .22 * ring;
+      const fn = t => {
+        const index = Math.min(2, Math.floor(t * 3)), q = t === 1 ? 1 : t * 3 - index;
+        const p = cubic(...noseCurve[index], q);
+        return [-28 + p[0] * scale, 110 + p[1] * scale, 106.8 + .35 * ring];
+      };
+      emit('eye', 'nose', 8, tint(SLATE, -5), fn, () => [0, 0, 1], 32);
+    }
+    faceLandmarks.nose = [-28, 110, 107];
+    for (const side of [-1, 1]) {
+      const fn = curve([[-28, 105.5, 106], [-28 + side * 3, 102, 103], [-28 + side * 9, 102.5, 96], [-28 + side * 13, 107, 89]]);
+      emit('eye', 'smile', 7, tint(SLATE, 9), fn, () => unit([side * .20, -.2, 1]), 28);
+    }
+
+    // A few warm cheek strands follow the face itself; they are fur, not dots
+    // or flat blush decals. The hint is deliberately quieter than the eyes.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const y0 = 133 - i * 2.2;
+        const fAt = t => side * mix(.49 + .025 * i, .77 + .025 * i, t);
+        const yAt = t => y0 + 2.5 * Math.sin(PI * t);
+        emit('blush', 'cheek-blush', 5, tint(BLUSH, 6), t => add(front(HEAD, fAt(t), yAt(t)), mul(frontNormal(HEAD, fAt(t), yAt(t)), .6)), t => frontNormal(HEAD, fAt(t), yAt(t)), 28);
+      }
+    }
+
+    // Tucked forelegs lean gently forward. Only short cuffs and the little
+    // resting paws remain visible below the broad chest and wrapping tail.
+    const legs = [
+      { x: -48, z: 37, endX: -47, endZ: 114 },
+      { x: 6, z: 43, endX: 10, endZ: 119 }
+    ];
+    legs.forEach(leg => {
+      const center = t => [mix(leg.x, leg.endX, t), mix(-54, -144, t), mix(leg.z, leg.endZ, t) + 6 * Math.sin(PI * t)];
+      const surface = (t, phi) => {
+        const c = center(t);
+        return [c[0] + (13 + 4 * (1 - t)) * Math.sin(phi), c[1], c[2] + (12 + 3 * (1 - t)) * Math.cos(phi)];
+      };
+      for (let i = 0; i < 8; i++) {
+        const phi = TAU * i / 8;
+        const start = .04 + .025 * (i % 3), end = .91 + .025 * (i % 4);
+        emit('fox', 'foreleg', 2, tint(IVORY, -3), t => surface(mix(start, end, t), phi), t => normalFromSurface(surface, mix(start, end, t), phi, sub(surface(mix(start, end, t), phi), center(mix(start, end, t)))), 30);
+      }
+    });
+    function paw(center) {
+      const surface = (t, phi) => {
+        const a = Math.sqrt(Math.max(0, 1 - Math.pow(2 * t - 1, 2)));
+        return [center[0] + 20 * a * Math.sin(phi), center[1] + 13 * a * Math.cos(phi), center[2] - 37 + 74 * t];
+      };
+      for (let i = 0; i < 6; i++) {
+        const phi = TAU * (i + .25) / 6, start = .06 + .015 * i, end = .94 - .012 * (i % 3);
+        emit('cream', 'paw', 3, SNOW, t => surface(mix(start, end, t), phi), t => normalFromSurface(surface, mix(start, end, t), phi, [Math.sin(phi), Math.cos(phi), 0]), 30);
+      }
+      // Short arcs across the top read as soft toe fur instead of a starburst.
+      for (let i = 0; i < 4; i++) {
+        const q = .57 + i * .08;
+        emit('cream', 'paw-top', 4, SNOW, t => surface(q + .015 * Math.sin(PI * t), mix(-1.12, 1.12, t)), t => normalFromSurface(surface, q + .015 * Math.sin(PI * t), mix(-1.12, 1.12, t), [0, 1, .15]), 28);
+      }
+    }
+    paw([-47, -157, 137]);
+    paw([10, -157, 142]);
+
+    // The plume lies low around the feet in the horizontal plane. It is not a
+    // vertical loop. Three overlapping, staggered fur fields hide any tube-like
+    // ribbing while retaining the actual curved volume and its attached base.
+    const tailSegments = [
+      [[67, -103, -62], [138, -75, -103], [212, -106, -82], [210, -145, 6]],
+      [[210, -145, 6], [206, -178, 85], [118, -182, 122], [26, -173, 120]],
+      [[26, -173, 120], [-40, -168, 118], [-101, -149, 102], [-153, -126, 68]]
+    ];
+    const tailCenter = t => {
+      const section = Math.min(2, Math.floor(t * 3)), q = t === 1 ? 1 : t * 3 - section;
+      const p = cubic(...tailSegments[section], q);
+      return [-20 + (p[0] + 20) * .68, p[1] * .55 - 36, p[2] * .86];
+    };
+    const tailFrame = t => {
+      const along = unit(sub(tailCenter(Math.min(1, t + .0005)), tailCenter(Math.max(0, t - .0005))));
+      const n = unit(cross([0, 1, 0], along));
+      return [n, unit(cross(along, n))];
+    };
+    const tail = (t, phi) => {
+      const c = tailCenter(t), [n, b] = tailFrame(t);
+      const radius = 13 * Math.sqrt(1 - t) + 39 * Math.pow(Math.sin(PI * t), .55);
+      const soft = 1 + .035 * Math.sin(PI * 3.5 * t + phi * 2) * Math.sin(PI * t);
+      return add(c, add(mul(n, Math.cos(phi) * radius * soft), mul(b, Math.sin(phi) * radius * .65 * soft)));
+    };
+    const fields = [[0, .59], [.20, .83], [.52, .99]];
+    fields.forEach((field, zone) => {
+      for (let i = 0; i < 22; i++) {
+        const phi0 = TAU * (i + .31 * zone) / 22;
+        const start = clamp(field[0] + .023 * Math.sin(i * 1.73 + zone), 0, .97);
+        const end = clamp(field[1] + .021 * Math.cos(i * 1.37 + zone), start + .1, .995);
+        const qAt = t => mix(start, end, t);
+        const phiAt = t => phi0 + .34 * Math.sin(PI * t) + .12 * t * Math.sin(phi0);
+        emit(Math.cos(phi0) > -.25 ? 'cream' : 'fox', 'tail-fur', 2, tint(Math.cos(phi0) > -.25 ? IVORY : SILVER, 3 * Math.sin(phi0)),
+          t => tail(qAt(t), phiAt(t)),
+          t => normalFromSurface(tail, qAt(t), phiAt(t), sub(tail(qAt(t), phiAt(t)), tailCenter(qAt(t)))), 36);
+      }
+    });
+
+    // Nest the head into the shoulders and shorten the torso. These anatomical
+    // adjustments keep the resting pose compact instead of a head on a column.
+    const headParts = new Set(['face-fur', 'head-back', 'crown', 'ear-back', 'inner-ear', 'ear-rim', 'muzzle-fur', 'closed-eye', 'nose', 'smile', 'cheek-blush']);
+    const bodyParts = new Set(['chest', 'flank', 'back', 'haunch']);
+    strands.forEach(s => {
+      if (headParts.has(s.part)) {
+        s.points.forEach(p => { p[0] = -25 + (p[0] + 25) * 1.12; p[1] = 140 + (p[1] - 140) * 1.10 - 43; });
+        s.normals = s.normals.map(n => unit([n[0] / 1.12, n[1] / 1.10, n[2]]));
+      }
+      else if (bodyParts.has(s.part)) {
+        s.points.forEach(p => { p[1] = -30 + (p[1] + 30) * .65; });
+        s.normals = s.normals.map(n => unit([n[0], n[1] / .65, n[2]]));
+      }
+    });
+    Object.values(faceLandmarks).forEach(p => { p[0] = -25 + (p[0] + 25) * 1.12; p[1] = 140 + (p[1] - 140) * 1.10 - 43; });
+
+    // Normalize the compact sculpture as a whole. Transform normals with the
+    // inverse scale so surface-attached text retains its orientation in 3D.
+    const bounds = [[Infinity, -Infinity], [Infinity, -Infinity], [Infinity, -Infinity]];
+    strands.forEach(s => s.points.forEach(p => p.forEach((v, k) => {
+      bounds[k][0] = Math.min(bounds[k][0], v); bounds[k][1] = Math.max(bounds[k][1], v);
+    })));
+    const center = bounds.map(b => (b[0] + b[1]) * .5);
+    const xyScale = 1.52, depthScale = Math.min(1, 300 / (bounds[2][1] - bounds[2][0]));
+    const transformPoint = p => [(p[0] - center[0]) * xyScale, (p[1] - center[1]) * xyScale + 5, (p[2] - center[2]) * depthScale];
+    strands.forEach(s => {
+      s.points = s.points.map(p => transformPoint(p).map(v => Math.round(v * 10000) / 10000));
+      s.normals = s.normals.map(n => unit([n[0] / xyScale, n[1] / xyScale, n[2] / depthScale]).map(v => Math.round(v * 1000000) / 1000000));
+    });
+    // Optional metadata does not change the strand schema or enumeration.
+    Object.defineProperty(strands, 'faceMetadata', { value: {
+      ...Object.fromEntries(Object.entries(faceLandmarks).map(([key, p]) => [key, transformPoint(p)])),
+      eyeStrandsPerSide: 3, featureWordsPerStrand: 2,
+      defaultYaw: -.25, defaultPitch: -.08,
+      note: 'Eyes follow the actual head surface and surface normal; no camera-specific holes.'
+    }, enumerable: false });
+    return strands;
+  };
+})();
+
+</script>
+<script>
+const LANGUAGES = [
+  {
+    "code": "vi",
+    "name": "Vietnamese",
+    "nativeName": "Tiếng Việt",
+    "text": "Anh yêu em",
+    "note": "A romantic form from a male speaker to someone addressed affectionately as em; pronouns depend on the relationship."
+  },
+  {
+    "code": "en",
+    "name": "English",
+    "nativeName": "English",
+    "text": "I love you"
+  },
+  {
+    "code": "fr",
+    "name": "French",
+    "nativeName": "Français",
+    "text": "Je t’aime"
+  },
+  {
+    "code": "es",
+    "name": "Spanish",
+    "nativeName": "Español",
+    "text": "Te amo",
+    "note": "A strong declaration of love. Te quiero is also common; usage varies by region."
+  },
+  {
+    "code": "pt",
+    "name": "Portuguese",
+    "nativeName": "Português",
+    "text": "Eu te amo",
+    "note": "Common Brazilian Portuguese wording; amo-te is common in Portugal."
+  },
+  {
+    "code": "it",
+    "name": "Italian",
+    "nativeName": "Italiano",
+    "text": "Ti amo",
+    "note": "Usually romantic; ti voglio bene expresses affectionate love more broadly."
+  },
+  {
+    "code": "de",
+    "name": "German",
+    "nativeName": "Deutsch",
+    "text": "Ich liebe dich"
+  },
+  {
+    "code": "nl",
+    "name": "Dutch",
+    "nativeName": "Nederlands",
+    "text": "Ik hou van jou"
+  },
+  {
+    "code": "af",
+    "name": "Afrikaans",
+    "nativeName": "Afrikaans",
+    "text": "Ek is lief vir jou"
+  },
+  {
+    "code": "da",
+    "name": "Danish",
+    "nativeName": "Dansk",
+    "text": "Jeg elsker dig"
+  },
+  {
+    "code": "nb",
+    "name": "Norwegian",
+    "nativeName": "Norsk bokmål",
+    "text": "Jeg elsker deg",
+    "note": "Bokmål wording."
+  },
+  {
+    "code": "sv",
+    "name": "Swedish",
+    "nativeName": "Svenska",
+    "text": "Jag älskar dig"
+  },
+  {
+    "code": "is",
+    "name": "Icelandic",
+    "nativeName": "Íslenska",
+    "text": "Ég elska þig"
+  },
+  {
+    "code": "fi",
+    "name": "Finnish",
+    "nativeName": "Suomi",
+    "text": "Minä rakastan sinua"
+  },
+  {
+    "code": "et",
+    "name": "Estonian",
+    "nativeName": "Eesti",
+    "text": "Ma armastan sind"
+  },
+  {
+    "code": "hu",
+    "name": "Hungarian",
+    "nativeName": "Magyar",
+    "text": "Szeretlek"
+  },
+  {
+    "code": "lv",
+    "name": "Latvian",
+    "nativeName": "Latviešu",
+    "text": "Es tevi mīlu"
+  },
+  {
+    "code": "lt",
+    "name": "Lithuanian",
+    "nativeName": "Lietuvių",
+    "text": "Aš tave myliu"
+  },
+  {
+    "code": "pl",
+    "name": "Polish",
+    "nativeName": "Polski",
+    "text": "Kocham cię"
+  },
+  {
+    "code": "cs",
+    "name": "Czech",
+    "nativeName": "Čeština",
+    "text": "Miluji tě"
+  },
+  {
+    "code": "sk",
+    "name": "Slovak",
+    "nativeName": "Slovenčina",
+    "text": "Milujem ťa"
+  },
+  {
+    "code": "sl",
+    "name": "Slovenian",
+    "nativeName": "Slovenščina",
+    "text": "Ljubim te"
+  },
+  {
+    "code": "hr",
+    "name": "Croatian",
+    "nativeName": "Hrvatski",
+    "text": "Volim te"
+  },
+  {
+    "code": "sr",
+    "name": "Serbian",
+    "nativeName": "Српски",
+    "text": "Волим те"
+  },
+  {
+    "code": "bg",
+    "name": "Bulgarian",
+    "nativeName": "Български",
+    "text": "Обичам те"
+  },
+  {
+    "code": "mk",
+    "name": "Macedonian",
+    "nativeName": "Македонски",
+    "text": "Те сакам"
+  },
+  {
+    "code": "ru",
+    "name": "Russian",
+    "nativeName": "Русский",
+    "text": "Я тебя люблю"
+  },
+  {
+    "code": "uk",
+    "name": "Ukrainian",
+    "nativeName": "Українська",
+    "text": "Я тебе кохаю",
+    "note": "A romantic declaration."
+  },
+  {
+    "code": "be",
+    "name": "Belarusian",
+    "nativeName": "Беларуская",
+    "text": "Я цябе кахаю"
+  },
+  {
+    "code": "ro",
+    "name": "Romanian",
+    "nativeName": "Română",
+    "text": "Te iubesc"
+  },
+  {
+    "code": "sq",
+    "name": "Albanian",
+    "nativeName": "Shqip",
+    "text": "Të dua"
+  },
+  {
+    "code": "el",
+    "name": "Greek",
+    "nativeName": "Ελληνικά",
+    "text": "Σ’ αγαπώ"
+  },
+  {
+    "code": "hy",
+    "name": "Armenian",
+    "nativeName": "Հայերեն",
+    "text": "Ես քեզ սիրում եմ",
+    "note": "Eastern Armenian wording."
+  },
+  {
+    "code": "ka",
+    "name": "Georgian",
+    "nativeName": "ქართული",
+    "text": "მიყვარხარ"
+  },
+  {
+    "code": "eu",
+    "name": "Basque",
+    "nativeName": "Euskara",
+    "text": "Maite zaitut"
+  },
+  {
+    "code": "ca",
+    "name": "Catalan",
+    "nativeName": "Català",
+    "text": "T’estimo"
+  },
+  {
+    "code": "gl",
+    "name": "Galician",
+    "nativeName": "Galego",
+    "text": "Quérote"
+  },
+  {
+    "code": "cy",
+    "name": "Welsh",
+    "nativeName": "Cymraeg",
+    "text": "Dw i’n dy garu di"
+  },
+  {
+    "code": "ga",
+    "name": "Irish",
+    "nativeName": "Gaeilge",
+    "text": "Tá grá agam duit"
+  },
+  {
+    "code": "gd",
+    "name": "Scottish Gaelic",
+    "nativeName": "Gàidhlig",
+    "text": "Tha gaol agam ort"
+  },
+  {
+    "code": "mt",
+    "name": "Maltese",
+    "nativeName": "Malti",
+    "text": "Inħobbok"
+  },
+  {
+    "code": "tr",
+    "name": "Turkish",
+    "nativeName": "Türkçe",
+    "text": "Seni seviyorum"
+  },
+  {
+    "code": "az",
+    "name": "Azerbaijani",
+    "nativeName": "Azərbaycanca",
+    "text": "Mən səni sevirəm"
+  },
+  {
+    "code": "kk",
+    "name": "Kazakh",
+    "nativeName": "Қазақша",
+    "text": "Мен сені сүйемін"
+  },
+  {
+    "code": "ky",
+    "name": "Kyrgyz",
+    "nativeName": "Кыргызча",
+    "text": "Мен сени сүйөм"
+  },
+  {
+    "code": "uz",
+    "name": "Uzbek",
+    "nativeName": "O‘zbekcha",
+    "text": "Men seni sevaman"
+  },
+  {
+    "code": "ar",
+    "name": "Arabic",
+    "nativeName": "العربية",
+    "text": "أحبك",
+    "dir": "rtl",
+    "note": "Modern Standard Arabic. Pronunciation changes with the addressee’s gender; the unvowelled spelling stays the same."
+  },
+  {
+    "code": "he",
+    "name": "Hebrew",
+    "nativeName": "עברית",
+    "text": "אני אוהב אותך",
+    "dir": "rtl",
+    "note": "Male speaker. A female speaker uses אוהבת in place of אוהב."
+  },
+  {
+    "code": "fa",
+    "name": "Persian",
+    "nativeName": "فارسی",
+    "text": "دوستت دارم",
+    "dir": "rtl"
+  },
+  {
+    "code": "ku",
+    "name": "Kurdish",
+    "nativeName": "Kurmancî",
+    "text": "Ez ji te hez dikim",
+    "note": "Kurmanji Kurdish wording."
+  },
+  {
+    "code": "ps",
+    "name": "Pashto",
+    "nativeName": "پښتو",
+    "text": "زه تا سره مینه لرم",
+    "dir": "rtl"
+  },
+  {
+    "code": "ur",
+    "name": "Urdu",
+    "nativeName": "اردو",
+    "text": "مجھے تم سے محبت ہے",
+    "dir": "rtl",
+    "note": "This wording does not change with the speaker’s gender."
+  },
+  {
+    "code": "hi",
+    "name": "Hindi",
+    "nativeName": "हिन्दी",
+    "text": "मैं तुमसे प्यार करता हूँ",
+    "note": "Male speaker. A female speaker uses करती in place of करता."
+  },
+  {
+    "code": "bn",
+    "name": "Bengali",
+    "nativeName": "বাংলা",
+    "text": "আমি তোমাকে ভালোবাসি"
+  },
+  {
+    "code": "pa",
+    "name": "Punjabi",
+    "nativeName": "ਪੰਜਾਬੀ",
+    "text": "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ",
+    "note": "Gurmukhi script; male speaker. A female speaker uses ਕਰਦੀ in place of ਕਰਦਾ."
+  },
+  {
+    "code": "gu",
+    "name": "Gujarati",
+    "nativeName": "ગુજરાતી",
+    "text": "હું તને પ્રેમ કરું છું"
+  },
+  {
+    "code": "mr",
+    "name": "Marathi",
+    "nativeName": "मराठी",
+    "text": "माझं तुझ्यावर प्रेम आहे",
+    "note": "This wording does not change with the speaker’s gender."
+  },
+  {
+    "code": "ta",
+    "name": "Tamil",
+    "nativeName": "தமிழ்",
+    "text": "நான் உன்னைக் காதலிக்கிறேன்",
+    "note": "A romantic declaration, using a familiar singular you."
+  },
+  {
+    "code": "te",
+    "name": "Telugu",
+    "nativeName": "తెలుగు",
+    "text": "నేను నిన్ను ప్రేమిస్తున్నాను"
+  },
+  {
+    "code": "kn",
+    "name": "Kannada",
+    "nativeName": "ಕನ್ನಡ",
+    "text": "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"
+  },
+  {
+    "code": "ml",
+    "name": "Malayalam",
+    "nativeName": "മലയാളം",
+    "text": "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"
+  },
+  {
+    "code": "si",
+    "name": "Sinhala",
+    "nativeName": "සිංහල",
+    "text": "මම ඔයාට ආදරෙයි"
+  },
+  {
+    "code": "ne",
+    "name": "Nepali",
+    "nativeName": "नेपाली",
+    "text": "म तिमीलाई माया गर्छु"
+  },
+  {
+    "code": "as",
+    "name": "Assamese",
+    "nativeName": "অসমীয়া",
+    "text": "মই তোমাক ভাল পাওঁ"
+  },
+  {
+    "code": "th",
+    "name": "Thai",
+    "nativeName": "ไทย",
+    "text": "ผมรักคุณ",
+    "note": "Male speaker, using the pronoun ผม. Pronouns change with speaker and relationship."
+  },
+  {
+    "code": "lo",
+    "name": "Lao",
+    "nativeName": "ລາວ",
+    "text": "ຂ້ອຍຮັກເຈົ້າ"
+  },
+  {
+    "code": "km",
+    "name": "Khmer",
+    "nativeName": "ខ្មែរ",
+    "text": "ខ្ញុំស្រឡាញ់អ្នក",
+    "note": "A neutral pronoun form; couples often use affectionate kinship pronouns instead."
+  },
+  {
+    "code": "my",
+    "name": "Burmese",
+    "nativeName": "မြန်မာ",
+    "text": "မင်းကိုချစ်တယ်",
+    "note": "Informal wording addressed to someone close."
+  },
+  {
+    "code": "id",
+    "name": "Indonesian",
+    "nativeName": "Bahasa Indonesia",
+    "text": "Aku cinta kamu"
+  },
+  {
+    "code": "ms",
+    "name": "Malay",
+    "nativeName": "Bahasa Melayu",
+    "text": "Saya cintakan kamu"
+  },
+  {
+    "code": "tl",
+    "name": "Tagalog",
+    "nativeName": "Tagalog",
+    "text": "Mahal kita"
+  },
+  {
+    "code": "ceb",
+    "name": "Cebuano",
+    "nativeName": "Cebuano",
+    "text": "Gihigugma tika"
+  },
+  {
+    "code": "jv",
+    "name": "Javanese",
+    "nativeName": "Basa Jawa",
+    "text": "Aku tresna karo kowé",
+    "note": "Informal Javanese wording."
+  },
+  {
+    "code": "su",
+    "name": "Sundanese",
+    "nativeName": "Basa Sunda",
+    "text": "Abdi bogoh ka anjeun"
+  },
+  {
+    "code": "zh",
+    "name": "Mandarin Chinese",
+    "nativeName": "中文",
+    "text": "我爱你",
+    "note": "Simplified Chinese script; a direct declaration of love."
+  },
+  {
+    "code": "ja",
+    "name": "Japanese",
+    "nativeName": "日本語",
+    "text": "愛してる",
+    "note": "A strong, intimate declaration; less casually used than I love you in English."
+  },
+  {
+    "code": "ko",
+    "name": "Korean",
+    "nativeName": "한국어",
+    "text": "사랑해",
+    "note": "Informal and intimate wording."
+  },
+  {
+    "code": "mn",
+    "name": "Mongolian",
+    "nativeName": "Монгол",
+    "text": "Би чамд хайртай"
+  },
+  {
+    "code": "sw",
+    "name": "Swahili",
+    "nativeName": "Kiswahili",
+    "text": "Nakupenda"
+  },
+  {
+    "code": "zu",
+    "name": "Zulu",
+    "nativeName": "isiZulu",
+    "text": "Ngiyakuthanda"
+  },
+  {
+    "code": "xh",
+    "name": "Xhosa",
+    "nativeName": "isiXhosa",
+    "text": "Ndiyakuthanda"
+  },
+  {
+    "code": "yo",
+    "name": "Yoruba",
+    "nativeName": "Yorùbá",
+    "text": "Mo nífẹ̀ẹ́ rẹ"
+  },
+  {
+    "code": "ig",
+    "name": "Igbo",
+    "nativeName": "Igbo",
+    "text": "Ahụrụ m gị n’anya"
+  },
+  {
+    "code": "ha",
+    "name": "Hausa",
+    "nativeName": "Hausa",
+    "text": "Ina son ki",
+    "note": "Addressed to a woman; use ka in place of ki when addressing a man."
+  },
+  {
+    "code": "so",
+    "name": "Somali",
+    "nativeName": "Soomaali",
+    "text": "Waan ku jeclahay"
+  },
+  {
+    "code": "rw",
+    "name": "Kinyarwanda",
+    "nativeName": "Ikinyarwanda",
+    "text": "Ndagukunda"
+  },
+  {
+    "code": "sn",
+    "name": "Shona",
+    "nativeName": "ChiShona",
+    "text": "Ndinokuda"
+  },
+  {
+    "code": "ny",
+    "name": "Chichewa",
+    "nativeName": "Chichewa",
+    "text": "Ndimakukonda"
+  },
+  {
+    "code": "mg",
+    "name": "Malagasy",
+    "nativeName": "Malagasy",
+    "text": "Tiako ianao"
+  },
+  {
+    "code": "am",
+    "name": "Amharic",
+    "nativeName": "አማርኛ",
+    "text": "አፈቅርሻለሁ",
+    "note": "Addressed to a woman; the ending changes when addressing a man."
+  },
+  {
+    "code": "ln",
+    "name": "Lingala",
+    "nativeName": "Lingála",
+    "text": "Nalingi yo"
+  },
+  {
+    "code": "mi",
+    "name": "Māori",
+    "nativeName": "Te reo Māori",
+    "text": "E aroha ana ahau ki a koe"
+  },
+  {
+    "code": "haw",
+    "name": "Hawaiian",
+    "nativeName": "ʻŌlelo Hawaiʻi",
+    "text": "Aloha au iā ʻoe"
+  },
+  {
+    "code": "sm",
+    "name": "Samoan",
+    "nativeName": "Gagana Sāmoa",
+    "text": "Ou te alofa ia te oe"
+  },
+  {
+    "code": "to",
+    "name": "Tongan",
+    "nativeName": "Lea faka-Tonga",
+    "text": "ʻOku ou ʻofa ʻiate koe"
+  },
+  {
+    "code": "fj",
+    "name": "Fijian",
+    "nativeName": "Vosa vakaviti",
+    "text": "Au domoni iko"
+  },
+  {
+    "code": "ht",
+    "name": "Haitian Creole",
+    "nativeName": "Kreyòl ayisyen",
+    "text": "Mwen renmen ou"
+  },
+  {
+    "code": "gn",
+    "name": "Guarani",
+    "nativeName": "Avañe’ẽ",
+    "text": "Rohayhu",
+    "note": "Paraguayan Guarani wording."
+  },
+  {
+    "code": "qu",
+    "name": "Quechua",
+    "nativeName": "Runasimi",
+    "text": "Munakuyki",
+    "note": "A Southern Quechua form; regional varieties differ."
+  },
+  {
+    "code": "kl",
+    "name": "Greenlandic",
+    "nativeName": "Kalaallisut",
+    "text": "Asavakkit"
+  }
+];
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI * 2;
+  const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
+  const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const mix = (a, b, t) => a + (b - a) * t;
+  const canvas = $('scene'), ctx = canvas.getContext('2d', { alpha: false });
+  const layer = document.createElement('canvas'), ink = layer.getContext('2d');
+  const soft = document.createElement('canvas'), softCtx = soft.getContext('2d');
+  const space = document.createElement('canvas'), sky = space.getContext('2d');
+  const mist = document.createElement('canvas'), fog = mist.getContext('2d');
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile = matchMedia('(max-width: 700px)');
+  const fontSize = 26, atlasWidth = 2048, cameraDistance = 1050;
+  const font = '400 ' + fontSize + 'px Georgia,"Times New Roman","Noto Serif","Nirmala UI","Leelawadee UI","Myanmar Text",serif';
+  const featuredFont = font.replace('400 ', '600 ');
+  const highlightTones = {
+    gold: '#ffe3a6', rose: '#ffb6cf', lavender: '#d8b4ff',
+    sky: '#a8d9ff', mint: '#a9e7cc', peach: '#ffc49d'
+  };
+  const highlightColorByCode = {
+    en: 'gold', de: 'gold', zh: 'gold', ar: 'gold', sw: 'gold',
+    fr: 'rose', vi: 'rose', ja: 'rose', es: 'rose', tl: 'rose',
+    fi: 'lavender', ko: 'lavender', el: 'lavender', hi: 'lavender', ru: 'lavender',
+    pt: 'sky', tr: 'sky', uk: 'sky', he: 'sky', th: 'sky',
+    id: 'mint', fa: 'mint', bn: 'mint', yo: 'mint', mi: 'mint',
+    it: 'peach', ta: 'peach', ur: 'peach', zu: 'peach', haw: 'peach'
+  };
+  const featuredCodes = new Set(Object.keys(highlightColorByCode));
+  const phraseFont = item => featuredCodes.has(item.code) ? featuredFont : font;
+  const palette = {
+    petal: '#eee9da', sepal: '#b6b393', stamen: '#e8c98e', stem: '#79a890', leaf: '#9ac2ac',
+    fox: '#ebe7ee', cream: '#fff0e2', copper: '#c7b8cb', eye: '#dac8e0', blush: '#e2bbc9'
+  };
+  let W = innerWidth, H = innerHeight, DPR = 1, base = 1, cx = 0, cy = 0;
+  const AUTO_RATE = .10, HOLD_RADIUS = .34, CLOUD_EDGE = .88;
+  let frameId = 0, lastTime = 0, playhead = 0;
+  let autoPlay = !media.matches, seek = null, scrubTarget = null, scrubSource = null, flowClock = 0;
+  let heldFlowOffset = 0, heldTimeOffset = 0;
+  let yaw = -.25, pitch = -.08, yawTarget = yaw, pitchTarget = pitch;
+  let zoom = 1, zoomTarget = 1, lastMode = '';
+  let timelineBase = 0, timelinePin = null, rangeBase = 0, rangeDragging = false, rangeActive = false;
+  let lastTimelineValue = -1;
+  const timeline = $('timeline');
+  // The playhead controls assembly and dispersal. A continuous offset lets
+  // letters travel while a completed sculpture is held for viewing; that
+  // offset is retained on resume, so the same phrases never jump to a new pose.
+
+  let particles = [], drawList = [], rects = [], atlas = {}, stars = [];
+  let pointerDown = false, moved = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
+  let pinchDistance = 0, dragStart = 0;
+  const pointers = new Map();
+  let seed = 11731;
+  function random() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function normalize3(x, y, z) { const n = Math.hypot(x, y, z) || 1; return [x / n, y / n, z / n]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+
+  // Rasterise complete phrases once. Browser shaping is retained for Arabic,
+  // Indic scripts and combining marks; every moving object is a whole phrase.
+  function makeAtlas() {
+    const probe = document.createElement('canvas').getContext('2d'); probe.font = font;
+    let x = 0, y = 0, rowHeight = 0;
+    rects = LANGUAGES.map(item => {
+      probe.font = phraseFont(item); probe.direction = item.dir || 'ltr';
+      const metrics = probe.measureText(item.text);
+      const ascent = Math.max(fontSize, metrics.actualBoundingBoxAscent || fontSize);
+      const descent = Math.max(7, metrics.actualBoundingBoxDescent || 7);
+      const w = Math.min(atlasWidth, Math.ceil(Math.max(metrics.width, (metrics.actualBoundingBoxLeft || 0) + (metrics.actualBoundingBoxRight || 0))) + 24);
+      const h = Math.ceil(ascent + descent) + 18;
+      if (x + w > atlasWidth) { x = 0; y += rowHeight + 2; rowHeight = 0; }
+      const rect = { x, y, w, h, baseline: 9 + ascent }; x += w + 2; rowHeight = Math.max(rowHeight, h); return rect;
+    });
+    const white = document.createElement('canvas'); white.width = atlasWidth; white.height = y + rowHeight;
+    const a = white.getContext('2d'); a.font = font; a.textBaseline = 'alphabetic'; a.fillStyle = '#fff';
+    LANGUAGES.forEach((item, i) => {
+      const r = rects[i]; a.font = phraseFont(item); a.direction = item.dir || 'ltr'; a.textAlign = item.dir === 'rtl' ? 'right' : 'left';
+      a.fillText(item.text, item.dir === 'rtl' ? r.x + r.w - 12 : r.x + 12, r.y + r.baseline, r.w - 24);
+    });
+    for (const [kind, color] of Object.entries(palette)) {
+      const colored = document.createElement('canvas'); colored.width = white.width; colored.height = white.height;
+      const c = colored.getContext('2d'); c.drawImage(white, 0, 0); c.globalCompositeOperation = 'source-in';
+      c.fillStyle = color; c.fillRect(0, 0, colored.width, colored.height); atlas[kind] = colored;
+    }
+    // All language colors share one cached atlas. Whole-phrase shaping,
+    // punctuation and right-to-left text remain exactly as measured above.
+    const featured = document.createElement('canvas'); featured.width = white.width; featured.height = white.height;
+    const h = featured.getContext('2d');
+    LANGUAGES.forEach((item, i) => {
+      const tone = highlightColorByCode[item.code]; if (!tone) return;
+      const r = rects[i]; h.fillStyle = highlightTones[tone]; h.fillRect(r.x, r.y, r.w, r.h);
+    });
+    h.globalCompositeOperation = 'destination-in'; h.drawImage(white, 0, 0); atlas.featured = featured;
+  }
+
+  function prepareStrand(input, index) {
+    const points = input.points, cumulative = new Float32Array(points.length); let length = 0;
+    for (let i = 1; i < points.length; i++) {
+      length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1], points[i][2] - points[i - 1][2]);
+      cumulative[i] = length;
+    }
+    const count = 96, samples = new Float32Array((count + 1) * 3), normals = new Float32Array((count + 1) * 3); let at = 1;
+    for (let k = 0; k <= count; k++) {
+      const distance = length * k / count;
+      while (at < points.length - 1 && cumulative[at] < distance) at++;
+      const f = clamp((distance - cumulative[at - 1]) / (cumulative[at] - cumulative[at - 1] || 1));
+      for (let d = 0; d < 3; d++) samples[k * 3 + d] = mix(points[at - 1][d], points[at][d], f);
+      const n0 = input.normals ? input.normals[at - 1] : (input.normal || [0, 0, 1]);
+      const n1 = input.normals ? input.normals[at] : (input.normal || [0, 0, 1]);
+      normals.set(normalize3(mix(n0[0], n1[0], f), mix(n0[1], n1[1], f), mix(n0[2], n1[2], f)), k * 3);
+    }
+    return {
+      kind: input.kind, layer: input.layer || 0, length, samples, normals, count, index,
+      closed: Math.hypot(points[0][0] - points[points.length - 1][0], points[0][1] - points[points.length - 1][1], points[0][2] - points[points.length - 1][2]) < 1,
+      flow: (index % 2 ? -1 : 1) * (.012 + random() * .011)
+    };
+  }
+
+  function makeBindings(strands, counts) {
+    const bindings = [];
+    strands.forEach((strand, i) => {
+      const count = counts[i];
+      for (let j = 0; j < count; j++) {
+        const phase = (j + .35) / count;
+        const k = Math.round(phase * strand.count) * 3;
+        bindings.push({ strand, phase, slot: strand.length / count, size: 0,
+          sort: strand.samples[k + 1] * 3 + Math.atan2(strand.samples[k], strand.samples[k + 2] + 90) * 36 });
+      }
+    });
+    return bindings;
+  }
+
+  // Largest-remainder allocation preserves exactly one shared population.
+  function allocateCounts(strands, total) {
+    const counts = strands.map(s => s.kind === 'eye' ? Math.max(2, Math.ceil(s.length / 18)) : 1);
+    let remaining = total - counts.reduce((a, b) => a + b, 0);
+    if (remaining < 0) throw new Error('Too many strands for the text population');
+    // Short phrase segments follow the surface-attached eyelids and nose;
+    // every facial mark remains part of the shared text population.
+    const weights = strands.map(s => s.kind === 'eye' ? 0 : s.length);
+    const sum = weights.reduce((a, b) => a + b, 0);
+    const fractions = [];
+    for (let i = 0; i < strands.length; i++) {
+      const quota = remaining * weights[i] / sum, floor = Math.floor(quota);
+      counts[i] += floor; fractions.push({ i, remainder: quota - floor });
+    }
+    const extra = total - counts.reduce((a, b) => a + b, 0);
+    fractions.sort((a, b) => b.remainder - a.remainder);
+    for (let i = 0; i < extra; i++) counts[fractions[i].i]++;
+    return counts;
+  }
+
+  function fitSize(binding, language) {
+    const kind = binding.strand.kind;
+    const cap = kind === 'eye' ? 5.6 : kind === 'stamen' || kind === 'stem' ? 6.6 : kind === 'copper' ? 8.2 : 9.4;
+    return Math.min(cap, Math.max(12, binding.slot * 1.14) * fontSize / (rects[language].w - 24));
+  }
+
+  function buildParticles() {
+    seed = 11731;
+    const rowCounts = {};
+    const flowerStrands = window.createTextQuynhGeometry().filter(s => {
+      if (!s.points || s.points.length < 2) return false;
+      const row = rowCounts[s.kind] || 0; rowCounts[s.kind] = row + 1;
+      if (s.kind === 'petal' || s.kind === 'leaf') return row % 2 === 0;
+      if (s.kind === 'sepal') return row % 3 === 0;
+      return true;
+    }).map(prepareStrand);
+    const spacing = mobile.matches ? 50 : 40;
+    const flower = makeBindings(flowerStrands, flowerStrands.map(s =>
+      Math.max(1, Math.ceil(s.length / ((s.kind === 'stamen' || s.kind === 'stem') ? spacing * .72 : spacing)))));
+    const foxStrands = window.createTextFoxGeometry().filter(s => s.points && s.points.length > 1).map(prepareStrand);
+    // Facial phrases use a short, bounded glide in sample(), keeping the
+    // expression intact while the words remain alive on the finished fox.
+    const fox = makeBindings(foxStrands, allocateCounts(foxStrands, flower.length));
+    // Spatial ordering carries upper petals into ears/head and lower words into legs/tail.
+    flower.sort((a, b) => a.sort - b.sort); fox.sort((a, b) => a.sort - b.sort);
+    particles = flower.map((binding, serial) => {
+      const language = (serial * 37 + Math.floor(serial / 100) * 11) % LANGUAGES.length;
+      binding.size = fitSize(binding, language); fox[serial].size = fitSize(fox[serial], language);
+      return {
+        id: serial, flower: binding, fox: fox[serial], language,
+        featured: featuredCodes.has(LANGUAGES[language].code), seed: random(),
+        angle: random() * TAU, radius: 350 + random() * 470, height: (random() - .5) * 920,
+        depth: random() * TAU, spin: (random() - .5) * .8, delay: random() * .21, roll: random() * TAU,
+        cloudSize: Math.min(13.2, 100 * fontSize / (rects[language].w - 24)),
+        fs: new Float64Array(10), xs: new Float64Array(10),
+        x: 0, y: 0, z: 0, a: 0, b: 0, c: 0, d: 0, scale: 1, alpha: 0, visible: false
+      };
+    });
+    drawList = particles.slice();
+    canvas.dataset.phrases = particles.length;
+    canvas.dataset.languages = LANGUAGES.length;
+    canvas.dataset.highlightedLanguages = [...featuredCodes].join(',');
+    canvas.dataset.highlightedPhrases = particles.filter(p => p.featured).length;
+    canvas.dataset.highlightColors = Object.keys(highlightTones).join(',');
+    // Resizing only changes projection. It never replaces the text identities.
+  }
+
+  function fogEllipse(context, x, y, rx, ry, color) {
+    context.save(); context.translate(x, y); context.scale(rx, ry);
+    const g = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, color); g.addColorStop(.4, color.replace(/,[\d.]+\)$/, ',0.045)')); g.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = g; context.fillRect(-1, -1, 2, 2); context.restore();
+  }
+
+  function makeBackground() {
+    space.width = canvas.width; space.height = canvas.height;
+    mist.width = canvas.width; mist.height = canvas.height;
+    sky.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const g = sky.createRadialGradient(W * .48, H * .43, 0, W * .5, H * .46, Math.max(W, H) * .78);
+    g.addColorStop(0, '#101424'); g.addColorStop(.38, '#090e1b'); g.addColorStop(.78, '#040810'); g.addColorStop(1, '#02050a');
+    sky.fillStyle = g; sky.fillRect(0, 0, W, H);
+    fog.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fogEllipse(fog, W * .35, H * .56, W * .45, H * .34, 'rgba(57,96,111,0.13)');
+    fogEllipse(fog, W * .68, H * .40, W * .41, H * .41, 'rgba(100,73,141,0.105)');
+    fogEllipse(fog, W * .49, H * .76, W * .35, H * .072, 'rgba(70,88,123,0.10)');
+    stars = Array.from({ length: mobile.matches ? 22 : 34 }, (_, i) => {
+      const fract = n => n - Math.floor(n);
+      return { x: fract(Math.sin(i * 127.1 + 41) * 43758.5453) * W,
+        y: fract(Math.sin(i * 269.5 + 17) * 43758.5453) * H,
+        r: .35 + fract(Math.sin(i * 83.3 + 6) * 12457.1) * .65,
+        phase: i * 2.41, light: .12 + (i % 4) * .04 };
+    });
+  }
+
+  function resize() {
+    W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, mobile.matches ? 1.4 : 1.6);
+    canvas.width = layer.width = Math.round(W * DPR); canvas.height = layer.height = Math.round(H * DPR);
+    soft.width = Math.max(1, Math.round(W * .28)); soft.height = Math.max(1, Math.round(H * .28));
+    const portrait = mobile.matches && H > W;
+    const short = H < 500, top = short ? 54 : portrait ? 78 : 86;
+    const bottom = H - (short ? 120 : portrait ? 142 : 154);
+    base = Math.min(W * (portrait ? .98 : .72) / 600, Math.max(150, bottom - top) / 800);
+    cx = W * .5; cy = (top + bottom) * .5 + 14 * base;
+    makeBackground(); render();
+  }
+
+  function sample(binding, out) {
+    const s = binding.strand, pts = s.samples, ns = s.normals;
+    let u = (binding.phase + flowClock * s.flow) % 1; if (u < 0) u += 1;
+    if (s.kind === 'eye' && !s.closed) {
+      const amplitude = Math.min(.055, binding.phase * .45, (1 - binding.phase) * .45);
+      u = binding.phase + amplitude * Math.sin(flowClock * .72 + s.index * .29);
+    }
+    const k = u * s.count, i = Math.floor(k), f = k - i, a = i * 3, b = (i + 1) * 3;
+    for (let d = 0; d < 3; d++) out[d] = mix(pts[a + d], pts[b + d], f);
+    const lower = Math.max(0, i - 1) * 3, upper = Math.min(s.count, i + 2) * 3;
+    const tangent = normalize3(pts[upper] - pts[lower], pts[upper + 1] - pts[lower + 1], pts[upper + 2] - pts[lower + 2]);
+    const normal = normalize3(mix(ns[a], ns[b], f), mix(ns[a + 1], ns[b + 1], f), mix(ns[a + 2], ns[b + 2], f));
+    out.set(tangent, 3); out.set(normal, 6);
+    out[9] = s.closed || s.kind === 'eye' ? 1 : smooth(Math.min(1, u * 16, (1 - u) * 16));
+  }
+
+  // Spherical direction interpolation avoids flattened planes when two surface
+  // frames point in opposite directions halfway through a transformation.
+  function blendDirection(a, b, q) {
+    const dot = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1);
+    if (dot > .999) return normalize3(mix(a[0], b[0], q), mix(a[1], b[1], q), mix(a[2], b[2], q));
+    let perpendicular = [b[0] - a[0] * dot, b[1] - a[1] * dot, b[2] - a[2] * dot];
+    if (Math.hypot(...perpendicular) < .001) perpendicular = cross(a, Math.abs(a[1]) < .8 ? [0, 1, 0] : [1, 0, 0]);
+    perpendicular = normalize3(...perpendicular);
+    const angle = Math.acos(dot) * q, co = Math.cos(angle), si = Math.sin(angle);
+    return [a[0] * co + perpendicular[0] * si, a[1] * co + perpendicular[1] * si, a[2] * co + perpendicular[2] * si];
+  }
+
+  const wrap4 = value => ((value % 4) + 4) % 4;
+  const smoother = value => { const t = clamp(value); return t * t * t * (t * (t * 6 - 15) + 10); };
+
+  function sceneAt(position) {
+    const u = wrap4(position), flowerDistance = Math.min(u, 4 - u), foxDistance = Math.abs(u - 2);
+    // Disjoint supports: the old shape has completely dispersed before the
+    // next shape starts gathering. Both sides share a full-width cloud interval.
+    const flower = 1 - smoother((flowerDistance - HOLD_RADIUS) / (CLOUD_EDGE - HOLD_RADIUS));
+    const fox = 1 - smoother((foxDistance - HOLD_RADIUS) / (CLOUD_EDGE - HOLD_RADIUS));
+    return { u, kind: u < 1 || u >= 3 ? 'flower' : 'fox', formation: flower + fox, flower, fox,
+      complete: flowerDistance <= HOLD_RADIUS || foxDistance <= HOLD_RADIUS };
+  }
+
+  function strandTimeAt(position) {
+    const cycles = Math.floor(position / 4), u = position - cycles * 4;
+    // Exact integral of the completed-shape plateaus. Strand travel freezes
+    // throughout dispersal/assembly, so an open strand cannot teleport from tip
+    // to base while its cloud contribution is visible. Reverse scroll reverses
+    // this integral too. Held-shape travel is added separately without ever
+    // changing the shape playhead or resetting a phrase's position.
+    const a = HOLD_RADIUS;
+    return (cycles * 4 * a + clamp(u, 0, a) + clamp(u - (2 - a), 0, 2 * a) + clamp(u - (4 - a), 0, a)) / AUTO_RATE;
+  }
+
+  function moving() { return autoPlay || !!seek || scrubTarget !== null; }
+  function cameraMoving() { return Math.abs(yawTarget - yaw) + Math.abs(pitchTarget - pitch) + Math.abs(zoomTarget - zoom) > .00008; }
+  function livingText() { return !media.matches; }
+
+  function updateTimeline() {
+    // Keep the user's thumb anchored to the requested time while the words
+    // gently catch up. The cycle base never changes during a range gesture.
+    let value;
+    if (timelinePin && !autoPlay && !seek) {
+      timelineBase = timelinePin.base; value = timelinePin.value;
+    } else {
+      let base = Math.floor(playhead / 4) * 4;
+      if (!autoPlay && Math.abs(playhead - (timelineBase + 4)) < .00008) base = timelineBase;
+      timelineBase = base; value = clamp((playhead - base) * 1000, 0, 4000);
+    }
+    const rounded = Math.round(value);
+    if (!rangeDragging && Number(timeline.value) !== rounded) timeline.value = rounded;
+    if (rounded !== lastTimelineValue) {
+      lastTimelineValue = rounded;
+      timeline.style.setProperty('--progress', (rounded / 40) + '%');
+      const state = sceneAt(timelineBase + rounded / 1000);
+      timeline.setAttribute('aria-valuetext', (state.formation < .25 ? 'Lời yêu đang bay' : state.kind === 'flower' ? 'Hoa quỳnh' : 'Cáo trắng') + ', ' + Math.round(rounded / 40) + '% vòng chuyển động');
+    }
+  }
+
+  function updatePlayback() {
+    const playing = autoPlay || !!seek;
+    $('pause-button').setAttribute('aria-pressed', String(!playing));
+    $('pause-button').setAttribute('aria-label', playing ? 'Giữ hình, chữ vẫn chuyển động' : 'Tiếp tục đổi hình');
+    $('pause-button').title = playing ? 'Giữ hình · Space' : 'Tiếp tục đổi hình · Space';
+    $('pause-icon').setAttribute('d', playing ? 'M7 4v12M13 4v12' : 'm7 4 9 6-9 6V4Z');
+    $('pause-label').textContent = playing ? 'Giữ hình' : 'Tiếp tục đổi hình';
+    canvas.dataset.paused = String(!moving()); canvas.dataset.autoplay = String(autoPlay);
+    ensureFrame();
+  }
+
+  function stopPlayback(keepPin = false) {
+    autoPlay = false; seek = null; scrubTarget = null; scrubSource = null;
+    if (!keepPin) timelinePin = null;
+    updatePlayback();
+  }
+
+  function togglePlayback() {
+    if (autoPlay || seek) stopPlayback();
+    else {
+      seek = null; scrubTarget = null; scrubSource = null; timelinePin = null;
+      rangeActive = rangeDragging = false; autoPlay = true; closeHelp(false);
+    }
+    lastTime = 0; updatePlayback(); render();
+  }
+
+  function nearestLandmark(offset, period) {
+    const low = Math.floor((playhead - offset) / period) * period + offset, high = low + period;
+    return playhead - low < high - playhead - .000001 ? low : high;
+  }
+
+  function seekTo(target) {
+    const distance = Math.abs(target - playhead);
+    stopPlayback(); rangeActive = rangeDragging = false; closeHelp(false);
+    if (distance < .00001) { render(); return; }
+    seek = { from: playhead, to: target, elapsed: 0, duration: Math.max(.55, distance * 2.8) };
+    updatePlayback(); ensureFrame();
+  }
+
+  function chooseLandmark(kind) {
+    const state = sceneAt(playhead);
+    if ((kind === 'cloud' && state.formation === 0) || (state.kind === kind && state.complete)) {
+      stopPlayback(); closeHelp(false); render(); return;
+    }
+    const target = kind === 'flower' ? nearestLandmark(0, 4) : kind === 'fox' ? nearestLandmark(2, 4) : nearestLandmark(1, 2);
+    $('status').textContent = kind === 'flower' ? 'Những lời yêu đang tụ thành quỳnh.' : kind === 'fox' ? 'Những lời yêu đang tụ thành cáo trắng.' : 'Những lời yêu đang bay.';
+    seekTo(target);
+  }
+
+  function resetCamera() {
+    yawTarget = -.25; pitchTarget = -.08; zoomTarget = 1;
+    stopPlayback(); closeHelp(false); render(); ensureFrame();
+  }
+  function changeZoom(factor) {
+    stopPlayback(); zoomTarget = clamp(zoomTarget * factor, .72, 1.8); ensureFrame();
+  }
+
+  function closeHelp(restoreFocus = true) {
+    const panel = $('help-panel'); if (panel.hidden) return;
+    const focusWasInside = panel.contains(document.activeElement);
+    panel.hidden = true; $('help-button').setAttribute('aria-expanded', 'false');
+    if (restoreFocus) $('help-button').focus({ preventScroll: true });
+    else if (focusWasInside) canvas.focus({ preventScroll: true });
+  }
+  function toggleHelp() {
+    if (!$('help-panel').hidden) { closeHelp(); return; }
+    stopPlayback(); render(); $('help-panel').hidden = false;
+    $('help-button').setAttribute('aria-expanded', 'true'); $('close-help').focus({ preventScroll: true });
+  }
+
+  function beginRange(pointer = false) {
+    if (!rangeActive) { rangeBase = timelinePin ? timelinePin.base : timelineBase; rangeActive = true; }
+    if (pointer) rangeDragging = true;
+    stopPlayback(true); closeHelp(false);
+    // Re-grabbing a thumb whose image is still catching up must retain its
+    // destination, even if the native range sends no new input event.
+    timelinePin = { base: rangeBase, value: Number(timeline.value) };
+    const target = rangeBase + timelinePin.value / 1000;
+    if (Math.abs(target - playhead) > .00003) { scrubTarget = target; scrubSource = 'range'; }
+    updatePlayback(); ensureFrame();
+  }
+  function scrubRange() {
+    if (!rangeActive) beginRange();
+    const value = Number(timeline.value);
+    timelinePin = { base: rangeBase, value };
+    autoPlay = false; seek = null; scrubTarget = rangeBase + value / 1000; scrubSource = 'range';
+    lastTimelineValue = -1; updateTimeline(); updatePlayback(); ensureFrame();
+  }
+  function endRange() {
+    rangeDragging = false; rangeActive = false;
+    updateTimeline(); ensureFrame();
+  }
+
+  // The renderer draws only phrase sprites. No solid petals, animal surfaces,
+  // wireframes, photos or hidden silhouette textures are rendered.
+  function render() {
+    if (!particles.length) return;
+    const state = sceneAt(playhead), formation = state.formation, type = state.kind;
+    const time = playhead / AUTO_RATE + heldTimeOffset;
+    flowClock = strandTimeAt(playhead) + heldFlowOffset;
+    const co = Math.cos(yaw), si = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const globalScale = base * zoom;
+    const rotate = (x, y, z) => { const rx = x * co + z * si, rz = -x * si + z * co; return [rx, y * cp - rz * sp, y * sp + rz * cp]; };
+    const breathing = 1 + Math.sin(time * .7) * .009;
+    ink.setTransform(1, 0, 0, 1, 0, 0); ink.clearRect(0, 0, layer.width, layer.height);
+    for (const p of particles) {
+      const binding = p[type], target = type === 'flower' ? p.fs : p.xs;
+      sample(binding, target);
+      let px = target[0], py = target[1], pz = target[2];
+      let tangent = [target[3], target[4], target[5]], normal = [target[6], target[7], target[8]];
+      if (type === 'flower') { px *= breathing; py = 70 + (py - 70) * breathing; pz *= breathing; }
+      const g = smooth((formation - p.delay) / (1 - p.delay));
+      if (g < .999999) {
+        // The same cloud is shared by both geometries. At the seam, position,
+        // direction, size, opacity and colour are independent of the target.
+        const orbit = p.angle + time * (.13 + p.spin * .1) + g * TAU * (1.1 + p.seed * .6);
+        const radius = p.radius * (.91 + .09 * Math.sin(time * .19 + p.seed * 7));
+        const fx = Math.cos(orbit) * radius, fy = p.height + Math.sin(orbit * .72 + p.depth) * 115;
+        const fz = Math.sin(orbit) * radius * .7 + Math.cos(p.depth + time * .14) * 110;
+        px = mix(fx, px, g); py = mix(fy, py, g) + Math.sin(g * Math.PI) * (p.seed - .5) * 150; pz = mix(fz, pz, g);
+        const roll = p.roll + time * p.spin + g * TAU, tilt = p.depth + time * p.spin * .4;
+        const cloudT = [Math.cos(roll) * Math.cos(tilt), Math.sin(roll) * Math.cos(tilt), Math.sin(tilt)];
+        const cloudN = [-Math.cos(roll) * Math.sin(tilt), -Math.sin(roll) * Math.sin(tilt), Math.cos(tilt)];
+        tangent = blendDirection(cloudT, tangent, g); normal = blendDirection(cloudN, normal, g);
+      }
+      const dot = tangent[0] * normal[0] + tangent[1] * normal[1] + tangent[2] * normal[2];
+      normal = [normal[0] - tangent[0] * dot, normal[1] - tangent[1] * dot, normal[2] - tangent[2] * dot];
+      if (Math.hypot(...normal) < .01) normal = cross(tangent, Math.abs(tangent[1]) < .8 ? [0, 1, 0] : [1, 0, 0]);
+      normal = normalize3(...normal);
+      const down = normalize3(...cross(tangent, normal));
+      const v = rotate(px, py, pz), tu = rotate(...tangent), tv = rotate(...down);
+      const distance = Math.max(260, cameraDistance - v[2]), screenScale = globalScale * cameraDistance / distance;
+      p.x = cx + v[0] * screenScale; p.y = cy - v[1] * screenScale; p.z = v[2];
+      p.a = (tu[0] + v[0] * tu[2] / distance) * screenScale; p.b = -(tu[1] + v[1] * tu[2] / distance) * screenScale;
+      p.c = (tv[0] + v[0] * tv[2] / distance) * screenScale; p.d = -(tv[1] + v[1] * tv[2] / distance) * screenScale;
+      if (p.a * p.d - p.b * p.c < 0) { p.c = -p.c; p.d = -p.d; }
+      const depth = clamp((v[2] + 380) / 680, .18, 1), kind = binding.strand.kind;
+      let gain = kind === 'stem' || kind === 'leaf' ? 1.18 : kind === 'sepal' ? .78 : kind === 'eye' ? 1.4 : 1;
+      if (type === 'fox' && kind !== 'eye') {
+        const facing = rotate(...normal)[2];
+        gain *= .27 + .73 * smooth((facing + .18) / 1.18);
+      }
+      p.alpha = clamp((.23 + .68 * depth) * (g * target[9] + (1 - g) * (.43 + p.seed * .27)) * mix(1, gain, g));
+      if (p.featured) p.alpha = clamp(p.alpha * 1.16);
+      p.scale = mix(p.cloudSize, binding.size, g) / fontSize;
+      p.colorMix = g; p.kind = kind;
+      p.visible = p.x > -140 && p.x < W + 140 && p.y > -100 && p.y < H + 100;
+    }
+    drawList.sort((a, b) => a.z - b.z);
+    for (const p of drawList) {
+      if (!p.visible || p.alpha < .015 || Math.abs(p.a * p.d - p.b * p.c) < .018) continue;
+      const r = rects[p.language], factor = p.scale * DPR;
+      ink.setTransform(p.a * factor, p.b * factor, p.c * factor, p.d * factor, p.x * DPR, p.y * DPR);
+      const draw = (kind, alpha) => {
+        if (alpha < .001) return;
+        ink.globalAlpha = alpha;
+        ink.drawImage(atlas[kind] || atlas.petal, r.x, r.y, r.w, r.h, -r.w / 2, -r.h / 2, r.w, r.h);
+      };
+      const tint = p.colorMix;
+      // Each language carries its own pastel tint through both sculptures and
+      // the shared cloud, without changing its path or geometric text slot.
+      if (p.featured) draw('featured', p.alpha);
+      else if (tint <= .001 || p.kind === 'petal') draw('petal', p.alpha);
+      else if (tint >= .999) draw(p.kind, p.alpha);
+      else {
+        // Only the colour of this same word is blended. No second subject or
+        // background is faded in: the word follows one continuous XYZ path.
+        draw('petal', p.alpha * (1 - tint) / (1 - p.alpha * tint));
+        draw(p.kind, p.alpha * tint);
+      }
+    }
+    ink.globalAlpha = 1; ink.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(space, 0, 0);
+    ctx.drawImage(mist, Math.sin(time * .035) * 12 * DPR, Math.cos(time * .027) * 6 * DPR);
+    ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#c0d2e5';
+    for (const star of stars) {
+      ctx.globalAlpha = star.light * (.74 + Math.sin(time * .28 + star.phase) * .26);
+      ctx.beginPath(); ctx.arc(star.x, star.y, star.r, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    softCtx.clearRect(0, 0, soft.width, soft.height); softCtx.drawImage(layer, 0, 0, soft.width, soft.height);
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .33;
+    ctx.filter = 'blur(' + Math.round(7 * DPR) + 'px)'; ctx.drawImage(soft, 0, 0, canvas.width, canvas.height); ctx.restore();
+    ctx.drawImage(layer, 0, 0);
+    canvas.dataset.shape = formation < .001 ? 'cloud' : type;
+    canvas.dataset.formation = formation.toFixed(3); canvas.dataset.playhead = playhead.toFixed(5);
+    canvas.dataset.phase = state.u.toFixed(5); canvas.dataset.flow = flowClock.toFixed(5);
+    canvas.dataset.heldFlow = heldFlowOffset.toFixed(5);
+    canvas.dataset.liveText = String(livingText());
+    canvas.dataset.yaw = yaw.toFixed(3); canvas.dataset.zoom = zoom.toFixed(2);
+    updateTimeline();
+    const mode = formation < .25 ? 'scatter' : type;
+    if (mode !== lastMode) {
+      lastMode = mode;
+      for (const name of ['flower', 'scatter', 'fox']) $(name + '-mode').setAttribute('aria-pressed', String(name === mode));
+    }
+  }
+
+  function frame(now) {
+    frameId = 0; if (document.hidden) { lastTime = 0; return; }
+    const dt = lastTime ? Math.min(.10, (now - lastTime) / 1000) : 0; lastTime = now;
+    const wasMoving = moving();
+    const cameraEase = 1 - Math.exp(-dt * 12);
+    yaw += (yawTarget - yaw) * cameraEase;
+    pitch += (pitchTarget - pitch) * cameraEase;
+    zoom += (zoomTarget - zoom) * cameraEase;
+    if (seek) {
+      seek.elapsed += dt;
+      const t = clamp(seek.elapsed / seek.duration);
+      playhead = mix(seek.from, seek.to, smooth(t));
+      if (t >= 1) { playhead = seek.to; seek = null; autoPlay = false; updatePlayback(); }
+    } else if (scrubTarget !== null) {
+      const range = scrubSource === 'range';
+      const maxStep = Math.min(range ? .075 : .028, dt * (range ? 2.0 : .60));
+      playhead += clamp((scrubTarget - playhead) * (1 - Math.exp(-dt * (range ? 22 : 15))), -maxStep, maxStep);
+      if (Math.abs(scrubTarget - playhead) < .00003) {
+        playhead = scrubTarget; scrubTarget = null; scrubSource = null; updatePlayback();
+      }
+    } else if (autoPlay) playhead += dt * AUTO_RATE;
+    if (!wasMoving && !moving() && !rangeActive && !rangeDragging && livingText()) {
+      heldTimeOffset += dt;
+      // Wraps on an open strand are invisible only when it has fully formed.
+      // During assembly/dispersal the offsets stay fixed and the original
+      // reversible path remains intact, including if the user changes modes.
+      if (sceneAt(playhead).complete) heldFlowOffset += dt;
+    }
+    if (!cameraMoving()) { yaw = yawTarget; pitch = pitchTarget; zoom = zoomTarget; }
+    render(); ensureFrame();
+  }
+  function ensureFrame() {
+    if (!frameId && !document.hidden && (moving() || cameraMoving() || livingText())) frameId = requestAnimationFrame(frame);
+    else if (!frameId) lastTime = 0;
+  }
+
+  function distanceBetweenPointers() {
+    const p = [...pointers.values()]; return p.length >= 2 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0;
+  }
+  canvas.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault(); canvas.focus({ preventScroll: true });
+    closeHelp(false);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); canvas.setPointerCapture(event.pointerId);
+    pointerDown = true;
+    if (pointers.size === 1) { moved = false; downX = event.clientX; downY = event.clientY; }
+    else { moved = true; stopPlayback(); }
+    lastX = event.clientX; lastY = event.clientY; pinchDistance = distanceBetweenPointers();
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size >= 2) {
+      const next = distanceBetweenPointers();
+      if (pinchDistance > 0) zoomTarget = clamp(zoomTarget * Math.pow(next / pinchDistance, .65), .72, 1.8);
+      pinchDistance = next; moved = true;
+    } else {
+      if (!moved) {
+        if (Math.hypot(event.clientX - downX, event.clientY - downY) <= 8) { lastX = event.clientX; lastY = event.clientY; return; }
+        moved = true; stopPlayback();
+      }
+      const dx = event.clientX - lastX, dy = event.clientY - lastY;
+      yawTarget += dx * .0027; pitchTarget = clamp(pitchTarget + dy * .0022, -.65, .65);
+    }
+    lastX = event.clientX; lastY = event.clientY;
+    canvas.classList.add('dragging'); ensureFrame();
+  });
+  function endPointer(event) {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.delete(event.pointerId); pointerDown = pointers.size > 0; pinchDistance = distanceBetweenPointers();
+    canvas.classList.toggle('dragging', pointerDown && moved);
+    if (pointerDown) {
+      const rest = [...pointers.values()][0]; lastX = rest.x; lastY = rest.y; downX = rest.x; downY = rest.y; moved = true;
+    }
+    // A click/tap has no hidden scene action. It cannot accidentally scatter
+    // the sculpture when someone is only trying to touch or rotate it.
+    ensureFrame();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('lostpointercapture', endPointer);
+
+  function zoomWithWheel(event) {
+    if (event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    if (rangeDragging || pointerDown) return;
+    const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? H : 1);
+    if (Math.abs(pixels) < .01) return;
+    const delta = -clamp(pixels, -160, 160) * .00065;
+    const debt = Math.log(zoomTarget / zoom);
+    // Reversing the wheel responds from the visible size instead of finishing
+    // an old zoom impulse. A short backlog keeps fast scrolling gentle.
+    const from = debt * delta < 0 ? zoom : zoomTarget;
+    const next = clamp(from * Math.exp(delta), zoom / 1.20, zoom * 1.20);
+    stopPlayback(); rangeActive = false;
+    zoomTarget = clamp(next, .72, 1.8); ensureFrame();
+  }
+  canvas.addEventListener('wheel', zoomWithWheel, { passive: false });
+  $('dock').addEventListener('wheel', zoomWithWheel, { passive: false });
+
+  timeline.addEventListener('pointerdown', () => beginRange(true));
+  timeline.addEventListener('input', scrubRange);
+  timeline.addEventListener('change', () => { if (!rangeDragging) endRange(); });
+  timeline.addEventListener('keydown', event => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) beginRange();
+  });
+  timeline.addEventListener('keyup', endRange);
+  timeline.addEventListener('blur', endRange);
+  document.addEventListener('pointerup', () => { if (rangeDragging) endRange(); });
+  document.addEventListener('pointercancel', () => { if (rangeDragging) endRange(); });
+
+  canvas.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', '_', 'Home'];
+    if (!keys.includes(event.key)) return; event.preventDefault(); stopPlayback();
+    if (event.key === 'ArrowLeft') yawTarget -= .07;
+    if (event.key === 'ArrowRight') yawTarget += .07;
+    if (event.key === 'ArrowUp') pitchTarget = clamp(pitchTarget - .06, -.65, .65);
+    if (event.key === 'ArrowDown') pitchTarget = clamp(pitchTarget + .06, -.65, .65);
+    if (event.key === '+' || event.key === '=') changeZoom(1.08);
+    if (event.key === '-' || event.key === '_') changeZoom(1 / 1.08);
+    if (event.key === 'Home') resetCamera(); ensureFrame();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+    if (event.target.closest('input:not([type="range"]),select,textarea,[contenteditable="true"]')) return;
+    const key = event.key.toLowerCase();
+    if (key === 'q') { event.preventDefault(); chooseLandmark('flower'); }
+    if (key === 'k') { event.preventDefault(); chooseLandmark('cloud'); }
+    if (key === 'f') { event.preventDefault(); chooseLandmark('fox'); }
+    if (key === 'h') { event.preventDefault(); toggleHelp(); }
+    if (event.key === 'Escape') closeHelp();
+    // Space keeps its advertised play/pause action after selecting a shape.
+    // Inside help, native button activation remains available.
+    if (event.key === ' ' && !event.target.closest('#help-panel,#help-button,#music-button')) { event.preventDefault(); togglePlayback(); }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!$('help-panel').hidden && !$('help-panel').contains(event.target) && !$('help-button').contains(event.target)) closeHelp(false);
+  });
+  $('flower-mode').addEventListener('click', () => chooseLandmark('flower'));
+  $('scatter-mode').addEventListener('click', () => chooseLandmark('cloud'));
+  $('fox-mode').addEventListener('click', () => chooseLandmark('fox'));
+  $('pause-button').addEventListener('click', togglePlayback);
+  $('reset-button').addEventListener('click', resetCamera);
+  $('help-button').addEventListener('click', toggleHelp);
+  $('close-help').addEventListener('click', () => closeHelp());
+  document.addEventListener('visibilitychange', () => {
+    lastTime = 0;
+    if (document.hidden) { cancelAnimationFrame(frameId); frameId = 0; } else ensureFrame();
+  });
+  window.addEventListener('resize', resize, { passive: true });
+  media.addEventListener('change', event => {
+    lastTime = 0;
+    if (event.matches) stopPlayback();
+    render(); ensureFrame();
+  });
+
+  if (!ctx || !ink || !softCtx || !sky || !fog) {
+    canvas.textContent = 'Hãy mở tệp bằng trình duyệt hỗ trợ Canvas.';
+    $('status').className = ''; $('status').textContent = canvas.textContent; return;
+  }
+  makeAtlas(); buildParticles(); resize(); updatePlayback(); ensureFrame();
+})();
+
+</script>
+<script>
+/* Original ambient score, synthesized locally. No audio is created before opt-in. */
+(() => {
+  'use strict';
+  const button = document.getElementById('music-button');
+  if (!button || button.dataset.audioReady) return;
+  button.dataset.audioReady = 'true';
+  const volume = document.getElementById('music-volume');
+  const output = document.getElementById('music-volume-value');
+  const help = document.getElementById('music-help');
+  const status = document.getElementById('music-status');
+  const muteMark = document.getElementById('music-muted-mark');
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  let context, mix, master, analyser, analyserData, reverb, impulse;
+  let desired = false, level = Number(volume.value) / 100;
+  let scheduler = 0, suspendTimer = 0, generation = 0;
+  let origin = 0, eventIndex = 0, scoreLoop = 0;
+  const voices = new Set();
+  const beat = 60 / 56;
+  const chordNotes = [[50, 57, 61, 66], [47, 54, 62, 66], [43, 50, 59, 66], [45, 52, 59, 62]];
+  const melodies = [
+    [74, 78, 76, 73, 69], [71, 74, 78, 76, 74],
+    [69, 74, 78, 76, 71], [73, 76, 74, 71, 69],
+    [78, 76, 74, 73, 69], [74, 78, 81, 78, 74],
+    [71, 74, 78, 76, 74], [76, 74, 73, 71, 69]
+  ];
+  const score = [];
+  melodies.forEach((notes, bar) => {
+    score.push({ beat: bar * 8, chord: chordNotes[bar % 4] });
+    [.5, 2, 3.5, 5.25, 6.5].forEach((offset, index) => {
+      score.push({ beat: bar * 8 + offset, note: notes[index], pan: Math.sin(bar + index * 1.7) * .24 });
+    });
+  });
+  score.sort((a, b) => a.beat - b.beat);
+  const scoreDuration = 64 * beat;
+
+  function setState(state) {
+    button.dataset.audioState = state;
+    button.setAttribute('aria-pressed', String(desired));
+    const label = desired ? 'Tắt nhạc nền' : 'Bật nhạc nền';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    muteMark.style.display = desired ? 'none' : '';
+    if (state !== 'playing') button.dataset.level = '0.00000';
+  }
+
+  function unsupported() {
+    desired = false;
+    setState('unsupported');
+    button.disabled = true;
+    volume.disabled = true;
+    button.setAttribute('aria-label', 'Trình duyệt chưa hỗ trợ nhạc nền');
+    button.title = 'Trình duyệt chưa hỗ trợ nhạc nền';
+    help.textContent = 'Trình duyệt này chưa hỗ trợ nhạc nền. Animation vẫn hoạt động bình thường.';
+  }
+
+  function ramp(parameter, target, duration) {
+    const now = context.currentTime;
+    if (typeof parameter.cancelAndHoldAtTime === 'function') parameter.cancelAndHoldAtTime(now);
+    else {
+      const current = parameter.value;
+      parameter.cancelScheduledValues(now);
+      parameter.setValueAtTime(current, now);
+    }
+    parameter.linearRampToValueAtTime(target, now + duration);
+  }
+
+  function buildAudio() {
+    if (context) return;
+    context = new AudioEngine();
+    mix = context.createGain();
+    const filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 3600;
+    filter.Q.value = .3;
+    const dry = context.createGain();
+    dry.gain.value = .84;
+    const wet = context.createGain();
+    wet.gain.value = .25;
+    reverb = context.createConvolver();
+    const length = Math.floor(context.sampleRate * 2.6);
+    impulse = context.createBuffer(2, length, context.sampleRate);
+    let random = 71419;
+    for (let channel = 0; channel < 2; channel++) {
+      const data = impulse.getChannelData(channel);
+      let smooth = 0;
+      for (let i = 0; i < length; i++) {
+        random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
+        smooth = smooth * .52 + (random / 4294967296 * 2 - 1) * .48;
+        data[i] = smooth * Math.pow(1 - i / length, 3.2) * .65;
+      }
+    }
+    reverb.buffer = impulse;
+    const compressor = context.createDynamicsCompressor();
+    compressor.threshold.value = -24;
+    compressor.knee.value = 24;
+    compressor.ratio.value = 2.4;
+    compressor.attack.value = .012;
+    compressor.release.value = .7;
+    master = context.createGain();
+    master.gain.value = 0;
+    analyser = context.createAnalyser();
+    analyser.fftSize = 512;
+    analyserData = new Float32Array(analyser.fftSize);
+    mix.connect(filter);
+    filter.connect(dry);
+    filter.connect(reverb);
+    reverb.connect(wet);
+    dry.connect(compressor);
+    wet.connect(compressor);
+    compressor.connect(master);
+    master.connect(analyser);
+    analyser.connect(context.destination);
+    context.addEventListener('statechange', () => {
+      if (desired) setState(context.state === 'running' && !document.hidden ? 'playing' : 'suspended');
+    });
+  }
+
+  function voice(start, duration, pan) {
+    const gate = context.createGain();
+    gate.gain.setValueAtTime(1, start);
+    const panner = context.createStereoPanner ? context.createStereoPanner() : context.createGain();
+    if (panner.pan) panner.pan.value = pan;
+    gate.connect(panner);
+    panner.connect(mix);
+    const record = { gate, panner, oscillators: [], nodes: [], remaining: 0, released: false };
+    voices.add(record);
+    function add(frequency, type, peak, attack, decay, detune = 0) {
+      const oscillator = context.createOscillator();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+      oscillator.detune.value = detune;
+      const envelope = context.createGain();
+      envelope.gain.setValueAtTime(.00001, start);
+      envelope.gain.linearRampToValueAtTime(peak, start + attack);
+      envelope.gain.exponentialRampToValueAtTime(.00001, start + decay);
+      oscillator.connect(envelope);
+      envelope.connect(gate);
+      record.oscillators.push(oscillator);
+      record.nodes.push(envelope);
+      record.remaining++;
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        envelope.disconnect();
+        if (--record.remaining === 0) {
+          gate.disconnect();
+          panner.disconnect();
+          voices.delete(record);
+          button.dataset.audioVoices = String(voices.size);
+        }
+      };
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+    }
+    return add;
+  }
+
+  const frequency = note => 440 * Math.pow(2, (note - 69) / 12);
+  function sound(event, start) {
+    if (event.chord) {
+      const add = voice(start, 10.8, 0);
+      event.chord.forEach((note, index) => {
+        add(frequency(note), 'sine', index === 0 ? .033 : .022, 1.7, 10.6, index % 2 ? 2 : -2);
+      });
+    } else {
+      const add = voice(start, 4.8, event.pan);
+      const hz = frequency(event.note);
+      add(hz, 'sine', .15, .012, 4.6);
+      add(hz * 2.002, 'sine', .025, .008, 1.65);
+      add(hz * 3.99, 'sine', .006, .006, .8);
+    }
+    button.dataset.audioVoices = String(voices.size);
+  }
+
+  function releaseVoices(duration) {
+    if (!context) return;
+    const stopAt = context.currentTime + duration + .025;
+    for (const record of voices) {
+      if (record.released) continue;
+      record.released = true;
+      ramp(record.gate.gain, 0, duration);
+      for (const oscillator of record.oscillators) {
+        try { oscillator.stop(stopAt); } catch (_) { /* Already ended. */ }
+      }
+    }
+  }
+
+  function tick() {
+    if (!desired || document.hidden || context.state !== 'running') return;
+    const now = context.currentTime;
+    let iterations = 0;
+    while (iterations++ < score.length * 2) {
+      const event = score[eventIndex];
+      const time = origin + scoreLoop * scoreDuration + event.beat * beat;
+      if (time > now + .32) break;
+      if (time >= now - .08) sound(event, Math.max(now + .008, time));
+      if (++eventIndex === score.length) { eventIndex = 0; scoreLoop++; }
+    }
+    analyser.getFloatTimeDomainData(analyserData);
+    let square = 0;
+    for (let i = 0; i < analyserData.length; i++) square += analyserData[i] * analyserData[i];
+    button.dataset.level = Math.sqrt(square / analyserData.length).toFixed(5);
+  }
+
+  function stopAudio() {
+    const token = ++generation;
+    clearInterval(scheduler);
+    scheduler = 0;
+    clearTimeout(suspendTimer);
+    setState(desired ? 'suspended' : 'off');
+    if (!context) return;
+    ramp(master.gain, 0, .22);
+    releaseVoices(.24);
+    suspendTimer = setTimeout(() => {
+      if (token !== generation || (desired && !document.hidden)) return;
+      if (context.state === 'running') context.suspend().catch(() => {});
+    }, 310);
+  }
+
+  function startAudio() {
+    const token = ++generation;
+    clearTimeout(suspendTimer);
+    clearInterval(scheduler);
+    scheduler = 0;
+    setState('suspended');
+    let resumed;
+    try {
+      buildAudio();
+      // resume() stays within the click gesture; visibility resumes only an unlocked context.
+      resumed = context.resume();
+    } catch (_) {
+      unsupported();
+      return;
+    }
+    Promise.resolve(resumed).then(() => {
+      if (token !== generation || !desired || document.hidden) return;
+      if (context.state !== 'running') throw new Error('Audio remains suspended');
+      releaseVoices(.055);
+      // Flush the shared reverb tail before a restart so old notes cannot accumulate.
+      reverb.buffer = null;
+      reverb.buffer = impulse;
+      origin = context.currentTime + .13;
+      eventIndex = 0;
+      scoreLoop = 0;
+      ramp(master.gain, level * .55, 1.2);
+      setState('playing');
+      help.textContent = 'Nhạc nền riêng cho khoảng lặng này. Chạm nốt nhạc để bật hoặc tắt.';
+      tick();
+      scheduler = setInterval(tick, 110);
+    }).catch(() => {
+      if (token !== generation) return;
+      desired = false;
+      stopAudio();
+      help.textContent = 'Chạm nốt nhạc lần nữa để bật âm thanh.';
+      status.textContent = 'Chưa bật được nhạc nền. Bạn có thể thử lại bằng nút nốt nhạc.';
+    });
+  }
+
+  button.addEventListener('click', () => {
+    desired = !desired;
+    status.textContent = desired ? 'Đã bật nhạc nền.' : 'Đã tắt nhạc nền.';
+    if (desired) startAudio();
+    else stopAudio();
+  });
+
+  volume.addEventListener('input', () => {
+    level = Number(volume.value) / 100;
+    output.value = `${volume.value}%`;
+    volume.style.setProperty('--progress', `${volume.value}%`);
+    if (context && desired && context.state === 'running' && !document.hidden) ramp(master.gain, level * .55, .18);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAudio();
+    else if (desired && context) startAudio();
+  });
+  window.addEventListener('pagehide', () => {
+    stopAudio();
+    if (context && context.state === 'running') context.suspend().catch(() => {});
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && desired && context && !document.hidden) startAudio();
+  });
+  button.dataset.audioVoices = '0';
+  if (!AudioEngine) unsupported();
+  else setState('off');
+})();
+
+</script>
+</body>
+</html>
