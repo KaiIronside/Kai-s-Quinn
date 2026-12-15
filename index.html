@@ -517,446 +517,410 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 5px; border: 1px soli
 })();
 
 /*
- * A resting moon fox, made solely from curved three-dimensional text strands.
- * Fur is laid in staggered directional locks, not pole-to-pole wire meridians.
- * The eyes sit on the cheek surface; the tail wraps low around the paws in XZ.
- * No renderer, assets, painted masks or camera-dependent geometry are used.
+ * A graceful white fox spirit, sculpted entirely from flowing text paths.
+ * A short, soft muzzle, delicate eyes and a gently tilted head define her face.
+ * Fur locks overlap across the throat, chest and haunches; no solid meshes,
+ * view-dependent masks, outlines painted behind the text, or assets are used.
  */
 (function () {
   'use strict';
-  const PI = Math.PI, TAU = PI * 2;
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const PI = Math.PI, TAU = 2 * PI;
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const mix = (a, b, t) => a + (b - a) * t;
-  const add = (a, b) => a.map((v, i) => v + b[i]);
-  const sub = (a, b) => a.map((v, i) => v - b[i]);
-  const mul = (v, n) => v.map(a => a * n);
-  const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+  const add = (a, b) => a.map((x, i) => x + b[i]);
+  const sub = (a, b) => a.map((x, i) => x - b[i]);
+  const mul = (a, s) => a.map(x => x * s);
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const unit = v => mul(v, 1 / (Math.hypot(...v) || 1));
+  const unit = a => mul(a, 1 / (Math.hypot(...a) || 1));
+  const smooth = t => t * t * (3 - 2 * t);
   const cubic = (a, b, c, d, t) => {
     const q = 1 - t;
     return a.map((_, i) => q * q * q * a[i] + 3 * q * q * t * b[i] + 3 * q * t * t * c[i] + t * t * t * d[i]);
   };
-  const curve = points => t => cubic(...points, t);
-  const smooth = t => t * t * (3 - 2 * t);
-  const tint = (rgb, amount) => rgb.map(v => Math.round(clamp(v + amount, 0, 255)));
 
-  // y, center-x, center-z, half-width, half-depth. Smooth lofts give a fox's
-  // wide cheek bones, tapered jaw and sloping shoulders without a round globe.
-  const HEAD = [
-    [72, -25, 30, 30, 22], [94, -25, 21, 59, 43],
-    [125, -25, 5, 103, 59], [158, -24, 0, 91, 56],
-    [187, -23, -4, 70, 40], [207, -23, -5, 27, 16]
-  ];
+  // y, centre x, centre z, half width, half depth. The chest is narrower
+  // than the seated pelvis; the skull has cheek bones, a tapering jaw and
+  // a low forehead rather than the spherical outline of a cub.
   const BODY = [
-    [-142, -20, -12, 65, 45], [-91, -19, -22, 103, 68],
-    [-25, -18, -22, 98, 69], [30, -20, -12, 76, 54],
-    [68, -22, -4, 48, 37], [91, -24, 1, 32, 25]
+    [-232, 27, -16, 47, 42], [-203, 28, -24, 103, 77],
+    [-150, 25, -22, 132, 94], [-87, 16, -8, 122, 91],
+    [-10, 3, 11, 100, 82], [56, -8, 13, 85, 69],
+    [109, -19, 10, 59, 49], [147, -25, 7, 36, 33]
   ];
+  const RUFF = [
+    [-100, -9, 29, 23, 35], [-61, -11, 26, 58, 57],
+    [-6, -14, 22, 82, 74], [53, -17, 15, 92, 78],
+    [104, -23, 10, 76, 65], [143, -27, 8, 51, 44],
+    [166, -28, 8, 33, 32]
+  ];
+  const HEAD = [
+    [-65, 0, 1, 17, 17], [-45, 0, -3, 43, 34],
+    [-21, 0, -8, 71, 49], [10, 0, -10, 70, 49],
+    [37, 0, -12, 57, 40], [56, 0, -13, 30, 24],
+    [64, 0, -13, 3, 4]
+  ];
+  const headOrigin = [-26, 168, 14], headScale = 1.16, headYaw = -.12, headPitch = -.025, headRoll = -.105;
+  function headVector(p) {
+    const c = Math.cos(headPitch), s = Math.sin(headPitch);
+    const y = p[1] * c + p[2] * s, z = -p[1] * s + p[2] * c;
+    const cy = Math.cos(headYaw), sy = Math.sin(headYaw);
+    const x = p[0] * cy + z * sy, depth = -p[0] * sy + z * cy;
+    const cr = Math.cos(headRoll), sr = Math.sin(headRoll);
+    return [x * cr - y * sr, x * sr + y * cr, depth];
+  }
+  const headPoint = p => add(headOrigin, mul(headVector(p), headScale));
+
   function profile(table, y) {
-    let i = 0;
     y = clamp(y, table[0][0], table[table.length - 1][0]);
-    while (i < table.length - 2 && table[i + 1][0] < y) i++;
-    const a = table[i], b = table[i + 1];
-    const t = smooth((y - a[0]) / (b[0] - a[0]));
-    return [y, ...a.slice(1).map((v, k) => mix(v, b[k + 1], t))];
+    let i = 0;
+    while (i < table.length - 2 && y > table[i + 1][0]) i++;
+    const a = table[i], b = table[i + 1], previous = table[Math.max(0, i - 1)], next = table[Math.min(table.length - 1, i + 2)];
+    const span = b[0] - a[0], t = (y - a[0]) / span;
+    const h00 = 2 * t * t * t - 3 * t * t + 1, h10 = t * t * t - 2 * t * t + t;
+    const h01 = -2 * t * t * t + 3 * t * t, h11 = t * t * t - t * t;
+    return [y, ...a.slice(1).map((v, k) => {
+      const col = k + 1;
+      const m0 = (b[col] - previous[col]) / (b[0] - previous[0]);
+      const m1 = (next[col] - a[col]) / (next[0] - a[0]);
+      const value = h00 * v + h10 * span * m0 + h01 * b[col] + h11 * span * m1;
+      return col >= 3 ? Math.max(1, value) : value;
+    })];
   }
   function loft(table, y, phi) {
     const p = profile(table, y);
     return [p[1] + p[3] * Math.sin(phi), p[0], p[2] + p[4] * Math.cos(phi)];
   }
   function loftNormal(table, y, phi) {
-    const minimum = table[0][0], maximum = table[table.length - 1][0];
-    y = clamp(y, minimum + .03, maximum - .03);
-    const a = sub(loft(table, y, phi + .002), loft(table, y, phi - .002));
-    const b = sub(loft(table, y + .025, phi), loft(table, y - .025, phi));
-    return unit(cross(a, b));
+    y = clamp(y, table[0][0] + .04, table[table.length - 1][0] - .04);
+    const across = sub(loft(table, y, phi + .002), loft(table, y, phi - .002));
+    const up = sub(loft(table, y + .025, phi), loft(table, y - .025, phi));
+    return unit(cross(across, up));
   }
-  function front(table, fraction, y) {
-    return loft(table, y, Math.asin(clamp(fraction, -.995, .995)));
+  function front(table, x, y) {
+    const p = profile(table, y), phi = Math.asin(clamp((x - p[1]) / p[3], -.995, .995));
+    return loft(table, y, phi);
   }
-  function frontNormal(table, fraction, y) {
-    return loftNormal(table, y, Math.asin(clamp(fraction, -.995, .995)));
+  function frontNormal(table, x, y) {
+    const p = profile(table, y);
+    return loftNormal(table, y, Math.asin(clamp((x - p[1]) / p[3], -.995, .995)));
   }
-  function normalFromSurface(surface, t, u, hint) {
-    t = clamp(t, .0021, .9979);
-    const a = sub(surface(t, u + .002), surface(t, u - .002));
-    const b = sub(surface(t + .002, u), surface(t - .002, u));
-    let n = cross(a, b);
-    if (Math.hypot(...n) < .000001) n = hint;
-    n = unit(n);
-    return dot(n, hint) < 0 ? mul(n, -1) : n;
+  function surfaceNormal(surface, t, v, hint) {
+    t = clamp(t, .002, .998);
+    const a = sub(surface(t + .001, v), surface(t - .001, v));
+    const b = sub(surface(t, v + .001), surface(t, v - .001));
+    let normal = unit(cross(a, b));
+    if (Math.hypot(...normal) < .1) normal = unit(hint);
+    return dot(normal, hint) < 0 ? mul(normal, -1) : normal;
+  }
+  function catmull(points, t) {
+    const z = clamp(t) * (points.length - 1), i = Math.min(points.length - 2, Math.floor(z)), u = z - i;
+    const a = points[Math.max(0, i - 1)], b = points[i], c = points[i + 1], d = points[Math.min(points.length - 1, i + 2)];
+    return b.map((_, k) => .5 * (2 * b[k] + (-a[k] + c[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * u * u * u));
+  }
+  function valueAt(table, t) {
+    let i = 0;
+    while (i < table.length - 2 && t > table[i + 1][0]) i++;
+    const a = table[i], b = table[i + 1];
+    return mix(a[1], b[1], smooth(clamp((t - a[0]) / (b[0] - a[0]))));
+  }
+  function tube(points, radiusAt, flatten = 1, reference = [0, 1, 0]) {
+    const centre = typeof points === 'function' ? points : t => catmull(points, t);
+    const frame = t => {
+      const tangent = unit(sub(centre(clamp(t + .001)), centre(clamp(t - .001))));
+      let a = cross(tangent, reference);
+      if (Math.hypot(...a) < .05) a = cross(tangent, [0, 0, 1]);
+      a = unit(a);
+      return [a, unit(cross(a, tangent))];
+    };
+    const surface = (t, phi) => {
+      const f = frame(t), radius = radiusAt(t);
+      return add(centre(t), add(mul(f[0], Math.cos(phi) * radius), mul(f[1], Math.sin(phi) * radius * flatten)));
+    };
+    return { surface, normal: (t, phi) => surfaceNormal(surface, t, phi, sub(surface(t, phi), centre(t))) };
   }
 
   window.createTextFoxGeometry = function () {
     const strands = [];
-    const IVORY = [241, 242, 232], SNOW = [249, 246, 232], SILVER = [219, 228, 236];
-    const BLUSH = [236, 207, 204], SLATE = [177, 188, 205];
-    const faceLandmarks = {};
-
-    // Only the tiny eyelid seam is left free of fur. There are no oval sockets,
-    // projected viewing tunnels or cuts through the rear of the head.
-    const eyeGap = point => {
-      if (point[1] < 139 || point[1] > 175 || point[2] < 25) return false;
-      for (const side of [-1, 1]) {
-        const dx = point[0] - (-24 + side * 42);
-        if (Math.abs(dx) > 17) continue;
-        const t = clamp((dx + 16) / 32, 0, 1);
-        const eyelidY = 153 + 6.8 * Math.sin(PI * t) + side * .035 * dx;
-        if (Math.abs(point[1] - eyelidY) < 2.2) return true;
+    const IVORY = [240, 242, 235], SNOW = [250, 248, 237], SILVER = [218, 230, 241];
+    const PEARL = [231, 220, 237], SLATE = [174, 199, 218];
+    function emit(kind, part, layer, color, pointAt, normalAt, samples = 32) {
+      const points = [], normals = [];
+      for (let i = 0; i < samples; i++) {
+        const t = i / (samples - 1);
+        points.push(pointAt(t)); normals.push(unit(normalAt(t)));
       }
-      return false;
+      let length = 0;
+      for (let i = 1; i < points.length; i++) length += Math.hypot(...sub(points[i], points[i - 1]));
+      if (length > 9) strands.push({ kind, part, layer, color, points, normals, textCount: Math.max(1, Math.round(length / 36)) });
+    }
+    function fur(kind, part, table, yAt, phiAt, color = IVORY, localHead = false, layer = 1) {
+      emit(kind, part, layer, color, t => {
+        const p = loft(table, yAt(t), phiAt(t));
+        return localHead ? headPoint(p) : p;
+      }, t => {
+        const n = loftNormal(table, yAt(t), phiAt(t));
+        return localHead ? headVector(n) : n;
+      });
+    }
+    function onTube(kind, part, shape, tAt, phiAt, color = IVORY, samples = 36) {
+      emit(kind, part, 1, color, t => shape.surface(tAt(t), phiAt(t)), t => shape.normal(tAt(t), phiAt(t)), samples);
+    }
+    function ellipsoidLock(kind, part, centre, radii, latitudeAt, phiAt, color = IVORY) {
+      const p = t => {
+        const lat = latitudeAt(t), phi = phiAt(t), c = Math.cos(lat);
+        return [centre[0] + radii[0] * c * Math.sin(phi), centre[1] + radii[1] * Math.sin(lat), centre[2] + radii[2] * c * Math.cos(phi)];
+      };
+      emit(kind, part, 1, color, p, t => p(t).map((x, i) => (x - centre[i]) / (radii[i] * radii[i])));
+    }
+
+    // The body has overlapping oblique locks plus broad, softly broken rows.
+    // No full pole-to-pole meridians converge into a ribbed cage.
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 8; col++) {
+      if (row % 2 === 1 && col % 2 === 1) continue;
+      const phi = col * TAU / 8 + (row % 2) * .31;
+      const y0 = -230 + row * 88 + 7 * Math.sin(col * 2.1 + row);
+      const y1 = Math.min(146, y0 + 127 + 8 * Math.cos(col * 1.3));
+      fur(Math.cos(phi) > .2 ? 'cream' : 'fox', 'body-fur', BODY,
+        t => mix(y0, y1, t), t => phi + .38 * Math.sin(PI * t) + .27 * (t - .5), Math.cos(phi) > .2 ? IVORY : SILVER);
+    }
+    for (let row = 0; row < 36; row++) {
+      const y = -225 + row * 10.3;
+      fur('cream', 'body-overlap', BODY,
+        t => y + 7 * Math.sin(PI * t) + 3.4 * Math.sin(TAU * t + row * .83),
+        t => mix(-1.52 + .06 * Math.sin(row), 1.52 + .06 * Math.cos(row), t), IVORY);
+    }
+    for (let row = 0; row < 12; row++) {
+      const y = -216 + row * 31;
+      fur('fox', 'body-rear-overlap', BODY,
+        t => y + 10 * Math.sin(PI * t) + 5 * Math.sin(TAU * t + row * .7),
+        t => mix(1.40, 4.87, t), SILVER);
+    }
+
+    // A long triangular white ruff starts beneath the jaw and fans into the
+    // shoulders. Dense central arcs give it a full snowy surface in motion.
+    for (const side of [-1, 1]) for (let i = 0; i < 10; i++) {
+      const q = i / 9, y0 = 164 - 30 * q, y1 = -98 + 57 * q;
+      fur('cream', 'ruff-fan', RUFF,
+        t => mix(y0, y1, t) + 10 * Math.sin(PI * t),
+        t => side * (mix(.06 + .50 * q, .14 + 1.14 * q, smooth(t)) + .12 * Math.sin(PI * t)), SNOW, false, 3);
+    }
+    for (let i = 0; i < 29; i++) {
+      const y = -96 + i * 9.1;
+      fur('cream', 'ruff-fill', RUFF,
+        t => y + 7 * Math.sin(PI * t) + 3 * Math.sin(TAU * t + i * .83),
+        t => mix(-1.26 + .07 * Math.sin(i), 1.27 + .07 * Math.cos(i), t), SNOW, false, 3);
+    }
+    // These actual spatial locks overlap jaw, neck and shoulder by tens of
+    // units, so the text's endpoint fade never opens a disembodied neck gap.
+    for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+      const q = i / 3, local = loft(HEAD, -38 + 22 * q, side * (.83 + .48 * q));
+      const a = headPoint(local), d = loft(RUFF, 24 - 40 * q, side * (.60 + .57 * q));
+      const b = add(a, [side * 5, -37, -7]), c = add(d, [side * 9, 56, 5]);
+      const na = headVector(loftNormal(HEAD, -38 + 22 * q, side * (.83 + .48 * q)));
+      const nd = loftNormal(RUFF, 24 - 40 * q, side * (.60 + .57 * q));
+      emit('cream', 'neck-overlap', 3, SNOW, t => cubic(a, b, c, d, t), t => unit(na.map((v, k) => mix(v, nd[k], t))));
+    }
+
+    // Seated rear legs are separate volumes at the sides of the pelvis.
+    for (const side of [-1, 1]) {
+      const centre = side > 0 ? [87, -153, -10] : [-61, -156, -24];
+      const radii = side > 0 ? [81, 91, 84] : [69, 82, 75];
+      const number = side > 0 ? 10 : 8;
+      for (let i = 0; i < number; i++) {
+        const phi = -1.3 + i * 4.9 / (number - 1);
+        ellipsoidLock('fox', 'seated-haunch', centre, radii,
+          t => mix(-1.22 + .12 * Math.sin(i), 1.21 - .13 * Math.cos(i), t),
+          t => phi + .43 * Math.sin(PI * t) - .20 * t, IVORY);
+      }
+      for (let row = 0; row < 16; row++) {
+        const latitude = mix(-1.20, 1.20, row / 15);
+        ellipsoidLock('cream', 'haunch-soft-fill', centre, radii,
+          t => latitude + .09 * Math.sin(PI * t) + .035 * Math.sin(TAU * t + row),
+          t => mix(-1.49 + .06 * Math.sin(row), 1.64 + .07 * Math.cos(row), t), IVORY);
+      }
+    }
+
+    // Long slim forelegs and small oval paws retain adult fox proportions.
+    for (let sideIndex = 0; sideIndex < 2; sideIndex++) {
+      const near = sideIndex === 1, x = near ? 29 : -40, z = near ? 94 : 76;
+      const leg = tube([[x + 3, 19, z - 25], [x - 2, -65, z + 2], [x, -151, z + 13], [x + 2, -231, z + 20]],
+        t => 21 - 8 * smooth(t), .92, [0, 0, 1]);
+      for (let i = 0; i < 10; i++) {
+        const phi = i * TAU / 10;
+        onTube('cream', 'foreleg', leg,
+          t => mix(.015 + .025 * Math.sin(i) ** 2, .98 - .02 * Math.cos(i) ** 2, t),
+          t => phi + .48 * Math.sin(PI * t) + .22 * t, SNOW);
+      }
+      for (let row = 0; row < 8; row++) {
+        const u = .22 + row * .10;
+        onTube('cream', 'foreleg-oblique-fur', leg,
+          t => u + .025 * Math.sin(PI * t), t => mix(-.05 + row * .32, 3.20 + row * .32, t), SNOW, 28);
+      }
+      const pawCentre = [x + 2, -241, z + 34], pawRadii = [23, 17, 35];
+      for (let i = 0; i < 8; i++) {
+        const phi = -1.3 + i * 5.7 / 7;
+        ellipsoidLock('cream', 'front-paw', pawCentre, pawRadii,
+          t => mix(-.60, 1.14, t), t => phi + .43 * Math.sin(PI * t), SNOW);
+      }
+    }
+    for (let i = 0; i < 6; i++) ellipsoidLock('fox', 'hind-paw', [110, -241, 35], [39, 17, 46],
+      t => mix(-.61, 1.12, t), t => -1.20 + i * 4.8 / 5 + .38 * Math.sin(PI * t), IVORY);
+
+    // The skull is richly covered across the muzzle bridge, cheeks and brow.
+    // These short diagonal/transverse paths leave no empty eye-socket mask.
+    for (let row = 0; row < 23; row++) {
+      const y = -59 + row * 4.95;
+      fur('cream', 'face-cross-fur', HEAD,
+        t => y + 4.8 * Math.sin(PI * t) + 2.5 * Math.sin(TAU * t + row * .77),
+        t => mix(-1.47 + .05 * Math.sin(row), 1.45 + .06 * Math.cos(row), t), SNOW, true, 5);
+    }
+    for (const side of [-1, 1]) for (let i = 0; i < 12; i++) {
+      const zone = Math.floor(i / 4), q = (i % 4) / 3;
+      const a = [-59, -26, 8][zone] + 8 * q, b = [-10, 33, 61][zone] - 10 * q;
+      fur('cream', 'face-diagonal-fur', HEAD,
+        t => mix(a, b, t) + 4 * Math.sin(PI * t),
+        t => side * (mix(.03 + q * .53, .25 + q * 1.08, smooth(t)) + .10 * Math.sin(PI * t)), IVORY, true, 5);
+    }
+    for (let i = 0; i < 14; i++) {
+      const phi = 1.62 + i * 3.02 / 13;
+      fur('fox', 'skull-back', HEAD,
+        t => mix(-58 + 8 * Math.sin(i), 58 - 8 * Math.cos(i * .9), t),
+        t => phi + .30 * Math.sin(PI * t) + .16 * t, SILVER, true, 3);
+    }
+    for (const side of [-1, 1]) for (let i = 0; i < 7; i++) {
+      const q = i / 6;
+      fur('cream', 'cheek-ruff', HEAD,
+        t => mix(28 - 16 * q, -54 + 24 * q, t) + 5 * Math.sin(PI * t),
+        t => side * (mix(.59 + .44 * q, 1.45 + .22 * q, smooth(t))), SNOW, true, 4);
+    }
+
+    // A compact muzzle projects only a little beyond the cheeks. Derive every
+    // nose detail from its endpoint so its small tip can never detach.
+    const muzzleDepth = 40, muzzleEnd = 34 + muzzleDepth;
+    const muzzleSurface = (t, phi) => {
+      const w = 31 * Math.pow(1 - t, 1.04) + 4.5, h = 14 * Math.pow(1 - t, 1.03) + 4.2;
+      return [w * Math.cos(phi), -25 + 3 * t + h * Math.sin(phi), 34 + muzzleDepth * t];
     };
-
-    function emit(kind, part, layer, rgb, pointAt, normalAt, count = 32, clip) {
-      let points = [], normals = [];
-      const finish = () => {
-        let length = 0;
-        for (let i = 1; i < points.length; i++) length += Math.hypot(...sub(points[i], points[i - 1]));
-        if (points.length > 1 && length > 13) strands.push({ kind, part, layer, color: rgb, points, normals, textCount: Math.max(1, Math.round(length / 34)) });
-        points = []; normals = [];
-      };
-      for (let i = 0; i < count; i++) {
-        const t = i / (count - 1), p = pointAt(t);
-        if (clip && clip(p)) finish();
-        else { points.push(p); normals.push(unit(normalAt(t))); }
-      }
-      finish();
-    }
-    function loftLock(kind, part, table, layer, rgb, yAt, phiAt, count = 32, clip) {
-      emit(kind, part, layer, rgb, t => loft(table, yAt(t), phiAt(t)), t => loftNormal(table, yAt(t), phiAt(t)), count, clip);
-    }
-    function faceLock(kind, rgb, yAt, fractionAt, count = 32, extra = 0) {
-      emit(kind, 'face-fur', 4, rgb, t => {
-        const p = front(HEAD, fractionAt(t), yAt(t));
-        return add(p, mul(frontNormal(HEAD, fractionAt(t), yAt(t)), extra));
-      }, t => frontNormal(HEAD, fractionAt(t), yAt(t)), count, kind === 'eye' ? null : eyeGap);
-    }
-
-    // Compact shoulders and belly. The front locks fan diagonally down and
-    // outward; lateral locks sweep around the flanks in gentle S-curves.
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 12; i++) {
-        const zone = Math.floor(i / 4), u = (i % 4) / 3;
-        const y0 = [78, 27, -42][zone] - 14 * u + 3 * Math.sin(i * 1.7);
-        const y1 = [-24, -91, -136][zone] + 24 * u + 3 * Math.cos(i * 1.3);
-        const yAt = t => mix(y0, y1, t) + 13 * Math.sin(PI * t);
-        const fAt = t => side * (mix(.015 + .44 * u, .32 + .56 * u, smooth(t)) + .09 * Math.sin(PI * t));
-        emit('cream', 'chest', 1, tint(SNOW, -4 * u), t => front(BODY, fAt(t), yAt(t)), t => frontNormal(BODY, fAt(t), yAt(t)), 36);
-      }
-      for (let i = 0; i < 12; i++) {
-        const u = i / 11;
-        const basePhi = side > 0 ? .88 + .93 * u : TAU - .88 - .93 * u;
-        const y0 = 69 - 24 * u + 6 * Math.sin(i * 1.2);
-        const y1 = -136 + 26 * u + 4 * Math.sin(i * 1.7);
-        loftLock('fox', 'flank', BODY, 1, tint(IVORY, -6 + 5 * Math.cos(basePhi)),
-          t => mix(y0, y1, t) + 12 * Math.sin(PI * t),
-          t => basePhi + side * (.33 * Math.sin(PI * t) - .18 * t), 36);
-      }
-    }
-    // Short overlapping center-bib locks fill the chest between the longer
-    // diagonal flank fields, including the soft connection below the chin.
-    for (let zone = 0; zone < 3; zone++) {
-      for (let j = 0; j < 6; j++) {
-        const i = zone * 6 + j, u = -1 + 2 * j / 5;
-        const y0 = [88, 31, -27][zone] - 7 * Math.abs(u) + 2 * Math.sin(i * 1.7);
-        const y1 = [19, -53, -129][zone] + 4 * Math.cos(i * 1.3);
-        const f0 = .39 * u;
-        const f1 = clamp(.43 * u + .16 * Math.sin(i * 1.9 + .4), -.59, .59);
-        const yAt = t => mix(y0, y1, t) + 4 * Math.sin(PI * t);
-        const fAt = t => mix(f0, f1, smooth(t)) + .055 * Math.sin(PI * t) * Math.cos(i * 1.3);
-        emit('cream', 'chest', 2, SNOW, t => front(BODY, fAt(t), yAt(t)), t => frontNormal(BODY, fAt(t), yAt(t)), 32);
-      }
-    }
-    // Fine overlapping bib arcs keep the sitting chest soft and full between
-    // its longer fur locks. Every arc lies on the same three-dimensional loft.
-    for (let row = 0; row < 24; row++) {
-      const y = -127 + row * 8.5;
-      const yAt = t => y + 5 * Math.sin(PI * t) + 2 * Math.sin(t * TAU + row * .7);
-      const fAt = t => mix(-.89, .89, t);
-      emit('cream', 'chest', 2, SNOW,
-        t => front(BODY, fAt(t), yAt(t)), t => frontNormal(BODY, fAt(t), yAt(t)), 40);
-    }
-    for (let i = 0; i < 12; i++) {
-      const phi = 1.87 + i * 2.53 / 11;
-      const y0 = 77 - 16 * Math.sin(i * .8), y1 = -129 + 10 * Math.cos(i * .9);
-      loftLock('fox', 'back', BODY, 0, tint(SILVER, 4 * Math.sin(i)),
-        t => mix(y0, y1, t), t => phi + .24 * Math.sin(PI * t) - .15 * t, 34);
-    }
-    for (let i = 0; i < 6; i++) {
-      const y = -101 - i * 6;
-      loftLock('fox', 'haunch', BODY, 1, SILVER,
-        t => y + 7 * Math.sin(PI * t), t => mix(-1.37, 1.39, t) + .025 * i, 34);
-    }
-
-    // Forehead locks and cheek fans are short and oblique. The staggered ends
-    // follow fox fur directions, leaving the eyes readable without a striped
-    // spherical cap or a single point where all the text meets.
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 10; i++) {
-        const u = i / 9;
-        const y0 = 194 + 8 * Math.sin(i * 1.7), y1 = 162 + 18 * u + 2 * Math.sin(i);
-        faceLock('cream', tint(SNOW, -3 * u),
-          t => mix(y0, y1, t) + 4 * Math.sin(PI * t),
-          t => side * (mix(.025 + .44 * u, .16 + .69 * u, smooth(t)) + .035 * Math.sin(PI * t)), 30);
-      }
-      for (let i = 0; i < 10; i++) {
-        const u = i / 9;
-        const y0 = 155 + 13 * u + 2 * Math.sin(i * 1.6), y1 = 99 + 38 * u;
-        faceLock('cream', tint(IVORY, 3 * u),
-          t => mix(y0, y1, t) - 5 * Math.sin(PI * t),
-          t => side * (mix(.48 + .25 * u, .84 + .14 * u, smooth(t)) + .035 * Math.sin(PI * t)), 32);
-      }
-      for (let i = 0; i < 6; i++) {
-        const u = i / 5;
-        const y0 = 99 + 24 * u, y1 = 113 + 28 * u;
-        faceLock('cream', SNOW,
-          t => mix(y0, y1, t) + 4 * Math.sin(PI * t),
-          t => side * mix(.10 + .16 * u, .87 + .10 * u, smooth(t)), 30);
-      }
-    }
-    // The center of the face also has real fur coverage. These three soft,
-    // overlapping fields run from the forehead through the eye surrounds to
-    // the chin, avoiding only the very narrow anatomical eyelid seam.
-    for (let zone = 0; zone < 3; zone++) {
-      for (let j = 0; j < 8; j++) {
-        const i = zone * 8 + j, u = -1 + 2 * j / 7;
-        const y0 = [186, 163, 141][zone] + 4 * Math.sin(i * 1.63);
-        const y1 = [149, 121, 96][zone] + 3 * Math.cos(i * 1.17);
-        const f0 = .47 * u;
-        const f1 = clamp(.49 * u + .15 * Math.sin(i * 1.91 + zone), -.61, .61);
-        faceLock('cream', SNOW,
-          t => mix(y0, y1, t) + 3.5 * Math.sin(PI * t),
-          t => mix(f0, f1, smooth(t)) + .045 * Math.sin(PI * t) * Math.cos(i * 1.4), 32);
-      }
-    }
-    // Closely spaced cheek arcs give the small face continuous text coverage.
-    // This also leaves the short, attached eyelids readable within soft fur.
-    for (let row = 0; row < 35; row++) {
-      const y = 95 + row * 2.95;
-      faceLock('cream', SNOW,
-        t => y + 3 * Math.sin(PI * t) + 1.5 * Math.sin(t * TAU + row * .6),
-        t => mix(-.89, .89, t), 44);
-    }
+    const muzzleNormal = (t, phi) => surfaceNormal(muzzleSurface, t, phi, [Math.cos(phi), Math.sin(phi), .20]);
     for (let i = 0; i < 16; i++) {
-      const band = Math.floor(i / 8), j = i % 8;
-      const phi = 1.04 + j * (TAU - 2.08) / 7 + band * .045;
-      const y0 = (band ? 163 : 197) + 7 * Math.sin(i * 1.17);
-      const y1 = (band ? 85 : 124) + 14 * (.5 + .5 * Math.cos(i * 1.53));
-      loftLock('fox', 'head-back', HEAD, 2, tint(IVORY, -10 + 6 * Math.cos(phi)),
-        t => mix(y0, y1, t) + 5 * Math.sin(PI * t),
-        t => phi + .26 * Math.sin(PI * t) * Math.sin(phi) - .12 * t, 34);
+      const phi = i * TAU / 16;
+      emit('cream', 'muzzle', 6, SNOW,
+        t => headPoint(muzzleSurface(mix(.015, .985 - .025 * Math.sin(i) ** 2, t), phi + .20 * Math.sin(PI * t))),
+        t => headVector(muzzleNormal(mix(.015, .985 - .025 * Math.sin(i) ** 2, t), phi + .20 * Math.sin(PI * t))));
     }
-    for (let i = 0; i < 6; i++) {
-      const y = 184 + i * 3.2;
-      loftLock('fox', 'crown', HEAD, 3, tint(IVORY, -i),
-        t => y + 5 * Math.sin(PI * t), t => mix(-1.24, 1.20, t) + .05 * Math.sin(PI * t), 32, eyeGap);
+    for (let i = 0; i < 9; i++) {
+      const t0 = .08 + .095 * i;
+      emit('cream', 'muzzle-overlap', 6, SNOW,
+        t => headPoint(muzzleSurface(t0 + .045 * Math.sin(PI * t), mix(-.36, PI + .38, t))),
+        t => headVector(muzzleNormal(t0 + .045 * Math.sin(PI * t), mix(-.36, PI + .38, t))));
     }
 
-    // Proportional triangular ears. Only the two rim locks reach the exact
-    // tip; interior and back fur stop at staggered heights for a soft edge.
-    const ears = [
-      { x: -82, y: 183, z: 18, width: 28, height: 70, lean: -9, back: -12 },
-      { x: 35, y: 185, z: 20, width: 27, height: 67, lean: 10, back: -9 }
-    ];
-    ears.forEach(ear => {
-      const earSurface = (t, u) => {
-        const width = ear.width * Math.pow(1 - t, .86);
-        return [ear.x + ear.lean * t + u * width, ear.y + ear.height * t, ear.z + ear.back * t + 9 * (u * u - .5) * Math.sin(PI * t)];
+    // Medium, upright triangular ears with a front cup and rear shell. The
+    // tips are narrow, but their broad bases distinguish them from rabbit ears.
+    for (const side of [-1, 1]) {
+      const ear = (t, q, back = false) => {
+        const width = 28 * Math.pow(Math.max(0, 1 - t), .94);
+        const bend = 5 * Math.sin(PI * t);
+        return [side * (46 + 18 * t) + q * width, 35 + 65 * t - 4 * q * q * (1 - t),
+          -8 - 5 * t + (back ? -9 : 13) * (1 - t) + (back ? -1 : 4) * Math.sin(PI * t) * (1 - q * q) + bend * .14];
       };
-      const back = (t, u) => {
-        const p = earSurface(t, u);
-        p[2] -= 5 * Math.pow(1 - t, .7) + 2 * Math.sin(PI * t);
-        return p;
-      };
-      for (let i = 0; i < 6; i++) {
-        const u = -1 + i * 2 / 5, start = .025 + (i % 3) * .025, end = .88 + .025 * (i % 4);
-        emit('fox', 'ear-back', 3, IVORY, t => back(mix(start, end, t), u), t => normalFromSurface(back, mix(start, end, t), u, [0, 0, -1]), 28);
+      const earN = (t, q, back) => surfaceNormal((a, b) => ear(a, b, back), t, q, [0, .13, back ? -1 : 1]);
+      for (let i = 0; i < 8; i++) {
+        const q = -.91 + i * 1.82 / 7;
+        emit('cream', 'ear-front', 5, SNOW, t => headPoint(ear(mix(.015, .989, t), q + .05 * Math.sin(PI * t))),
+          t => headVector(earN(mix(.015, .989, t), q + .05 * Math.sin(PI * t), false)));
       }
       for (let i = 0; i < 5; i++) {
-        const u = -.70 + .35 * i, start = .18 + .025 * (i % 2), end = .88 + .025 * (i % 3);
-        emit('blush', 'inner-ear', 4, tint(BLUSH, 4 * Math.abs(u)), t => earSurface(mix(start, end, t), u), t => normalFromSurface(earSurface, mix(start, end, t), u, [0, 0, 1]), 28);
+        const q = -.90 + i * 1.80 / 4;
+        emit('fox', 'ear-back', 4, SILVER, t => headPoint(ear(mix(.01, .985, t), q, true)),
+          t => headVector(earN(mix(.01, .985, t), q, true)));
       }
-      for (const u of [-1, 1]) {
-        emit('cream', 'ear-rim', 4, SNOW, t => earSurface(t, u), t => normalFromSurface(earSurface, t, u, [0, 0, 1]), 32);
-      }
-    });
-
-    // Short, forward-tapered muzzle. Its upper bridge meets the forehead; its
-    // side fur fans back into the cheeks rather than making a round snout disc.
-    const muzzleCenter = t => [-25 - 3 * t, 121 - 11 * t, 53 + 53 * t];
-    const muzzle = (t, phi) => {
-      const c = muzzleCenter(t);
-      const width = 8 + 26 * Math.pow(1 - t, .82), height = 6 + 17 * Math.pow(1 - t, .86);
-      return [c[0] + width * Math.sin(phi), c[1] + height * Math.cos(phi), c[2]];
-    };
-    for (let i = 0; i < 14; i++) {
-      const phi0 = TAU * i / 14, start = .035 + .035 * (i % 3), end = .76 + .055 * (i % 4);
-      const at = t => mix(start, Math.min(.97, end), t), angle = t => phi0 + .08 * Math.sin(PI * t);
-      emit('cream', 'muzzle-fur', 5, SNOW, t => muzzle(at(t), angle(t)), t => normalFromSurface(muzzle, at(t), angle(t), sub(muzzle(at(t), angle(t)), muzzleCenter(at(t)))), 30);
-    }
-
-    // Surface-attached closed eyes. The point and its normal both come from
-    // the same head surface at every sample, so neither eye floats in orbit.
-    for (const side of [-1, 1]) {
-      const cx = -24 + side * 42;
-      for (let row = 0; row < 3; row++) {
-        const xy = t => [cx - 16 + 32 * t, 153 + 6.8 * Math.sin(PI * t) + (row - 1) * 1.5 + side * .035 * (-16 + 32 * t)];
-        const coords = t => {
-          const [x, y] = xy(t), p = profile(HEAD, y);
-          return [(x - p[1]) / p[3], y];
-        };
-        const point = t => {
-          const [f, y] = coords(t), n = frontNormal(HEAD, f, y);
-          return add(front(HEAD, f, y), mul(n, 1.15));
-        };
-        emit('eye', 'closed-eye', 7, SLATE, point, t => { const [f, y] = coords(t); return frontNormal(HEAD, f, y); }, 32);
-        if (row === 1) faceLandmarks[side < 0 ? 'leftEye' : 'rightEye'] = point(.5);
-      }
-    }
-
-    // Tiny rounded triangular nose and two restrained smile seams, anchored
-    // at the muzzle tip. Muted slate gives definition without large open eyes.
-    const noseCurve = [
-      [[-7, 3], [-4, 5], [4, 5], [7, 3]],
-      [[7, 3], [8, 0], [3, -4], [0, -4.7]],
-      [[0, -4.7], [-3, -5], [-8, 0], [-7, 3]]
-    ];
-    for (let ring = 0; ring < 2; ring++) {
-      const scale = 1 - .22 * ring;
-      const fn = t => {
-        const index = Math.min(2, Math.floor(t * 3)), q = t === 1 ? 1 : t * 3 - index;
-        const p = cubic(...noseCurve[index], q);
-        return [-28 + p[0] * scale, 110 + p[1] * scale, 106.8 + .35 * ring];
-      };
-      emit('eye', 'nose', 8, tint(SLATE, -5), fn, () => [0, 0, 1], 32);
-    }
-    faceLandmarks.nose = [-28, 110, 107];
-    for (const side of [-1, 1]) {
-      const fn = curve([[-28, 105.5, 106], [-28 + side * 3, 102, 103], [-28 + side * 9, 102.5, 96], [-28 + side * 13, 107, 89]]);
-      emit('eye', 'smile', 7, tint(SLATE, 9), fn, () => unit([side * .20, -.2, 1]), 28);
-    }
-
-    // A few warm cheek strands follow the face itself; they are fur, not dots
-    // or flat blush decals. The hint is deliberately quieter than the eyes.
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 3; i++) {
-        const y0 = 133 - i * 2.2;
-        const fAt = t => side * mix(.49 + .025 * i, .77 + .025 * i, t);
-        const yAt = t => y0 + 2.5 * Math.sin(PI * t);
-        emit('blush', 'cheek-blush', 5, tint(BLUSH, 6), t => add(front(HEAD, fAt(t), yAt(t)), mul(frontNormal(HEAD, fAt(t), yAt(t)), .6)), t => frontNormal(HEAD, fAt(t), yAt(t)), 28);
-      }
-    }
-
-    // Tucked forelegs lean gently forward. Only short cuffs and the little
-    // resting paws remain visible below the broad chest and wrapping tail.
-    const legs = [
-      { x: -48, z: 37, endX: -47, endZ: 114 },
-      { x: 6, z: 43, endX: 10, endZ: 119 }
-    ];
-    legs.forEach(leg => {
-      const center = t => [mix(leg.x, leg.endX, t), mix(-54, -144, t), mix(leg.z, leg.endZ, t) + 6 * Math.sin(PI * t)];
-      const surface = (t, phi) => {
-        const c = center(t);
-        return [c[0] + (13 + 4 * (1 - t)) * Math.sin(phi), c[1], c[2] + (12 + 3 * (1 - t)) * Math.cos(phi)];
-      };
-      for (let i = 0; i < 8; i++) {
-        const phi = TAU * i / 8;
-        const start = .04 + .025 * (i % 3), end = .91 + .025 * (i % 4);
-        emit('fox', 'foreleg', 2, tint(IVORY, -3), t => surface(mix(start, end, t), phi), t => normalFromSurface(surface, mix(start, end, t), phi, sub(surface(mix(start, end, t), phi), center(mix(start, end, t)))), 30);
-      }
-    });
-    function paw(center) {
-      const surface = (t, phi) => {
-        const a = Math.sqrt(Math.max(0, 1 - Math.pow(2 * t - 1, 2)));
-        return [center[0] + 20 * a * Math.sin(phi), center[1] + 13 * a * Math.cos(phi), center[2] - 37 + 74 * t];
-      };
       for (let i = 0; i < 6; i++) {
-        const phi = TAU * (i + .25) / 6, start = .06 + .015 * i, end = .94 - .012 * (i % 3);
-        emit('cream', 'paw', 3, SNOW, t => surface(mix(start, end, t), phi), t => normalFromSurface(surface, mix(start, end, t), phi, [Math.sin(phi), Math.cos(phi), 0]), 30);
+        const q = -.56 + i * 1.12 / 5;
+        emit('blush', 'ear-inner', 6, PEARL, t => {
+          const u = mix(.17, .85, t), p = ear(u, q * (1 - .20 * t));
+          return headPoint(add(p, mul(earN(u, q * (1 - .20 * t), false), 1.3)));
+        }, t => headVector(earN(mix(.17, .85, t), q * (1 - .20 * t), false)));
       }
-      // Short arcs across the top read as soft toe fur instead of a starburst.
-      for (let i = 0; i < 4; i++) {
-        const q = .57 + i * .08;
-        emit('cream', 'paw-top', 4, SNOW, t => surface(q + .015 * Math.sin(PI * t), mix(-1.12, 1.12, t)), t => normalFromSurface(surface, q + .015 * Math.sin(PI * t), mix(-1.12, 1.12, t), [0, 1, .15]), 28);
+      for (let row = 0; row < 2; row++) {
+        const u = .12 + row * .25;
+        emit('cream', 'ear-root', 5, SNOW, t => headPoint(ear(u + .07 * Math.sin(PI * t), mix(-.95, .95, t))),
+          t => headVector(earN(u + .07 * Math.sin(PI * t), mix(-.95, .95, t), false)));
       }
     }
-    paw([-47, -157, 137]);
-    paw([10, -157, 142]);
 
-    // The plume lies low around the feet in the horizontal plane. It is not a
-    // vertical loop. Three overlapping, staggered fur fields hide any tube-like
-    // ribbing while retaining the actual curved volume and its attached base.
-    const tailSegments = [
-      [[67, -103, -62], [138, -75, -103], [212, -106, -82], [210, -145, 6]],
-      [[210, -145, 6], [206, -178, 85], [118, -182, 122], [26, -173, 120]],
-      [[26, -173, 120], [-40, -168, 118], [-101, -149, 102], [-153, -126, 68]]
-    ];
-    const tailCenter = t => {
-      const section = Math.min(2, Math.floor(t * 3)), q = t === 1 ? 1 : t * 3 - section;
-      const p = cubic(...tailSegments[section], q);
-      return [-20 + (p[0] + 20) * .68, p[1] * .55 - 36, p[2] * .86];
-    };
-    const tailFrame = t => {
-      const along = unit(sub(tailCenter(Math.min(1, t + .0005)), tailCenter(Math.max(0, t - .0005))));
-      const n = unit(cross([0, 1, 0], along));
-      return [n, unit(cross(along, n))];
-    };
-    const tail = (t, phi) => {
-      const c = tailCenter(t), [n, b] = tailFrame(t);
-      const radius = 13 * Math.sqrt(1 - t) + 39 * Math.pow(Math.sin(PI * t), .55);
-      const soft = 1 + .035 * Math.sin(PI * 3.5 * t + phi * 2) * Math.sin(PI * t);
-      return add(c, add(mul(n, Math.cos(phi) * radius * soft), mul(b, Math.sin(phi) * radius * .65 * soft)));
-    };
-    const fields = [[0, .59], [.20, .83], [.52, .99]];
-    fields.forEach((field, zone) => {
-      for (let i = 0; i < 22; i++) {
-        const phi0 = TAU * (i + .31 * zone) / 22;
-        const start = clamp(field[0] + .023 * Math.sin(i * 1.73 + zone), 0, .97);
-        const end = clamp(field[1] + .021 * Math.cos(i * 1.37 + zone), start + .1, .995);
-        const qAt = t => mix(start, end, t);
-        const phiAt = t => phi0 + .34 * Math.sin(PI * t) + .12 * t * Math.sin(phi0);
-        emit(Math.cos(phi0) > -.25 ? 'cream' : 'fox', 'tail-fur', 2, tint(Math.cos(phi0) > -.25 ? IVORY : SILVER, 3 * Math.sin(phi0)),
-          t => tail(qAt(t), phiAt(t)),
-          t => normalFromSurface(tail, qAt(t), phiAt(t), sub(tail(qAt(t), phiAt(t)), tailCenter(qAt(t)))), 36);
-      }
-    });
+    // One long, thick brush tail sweeps beside the seated haunch. Its turn is
+    // mostly in depth, low to the ground: there is no vertical ring or basket.
+    const tailCentre = t => cubic([91, -172, -42], [214, -201, -54], [364, -234, 43], [292, -91, 157], t);
+    const tail = tube(tailCentre,
+      t => valueAt([[0, 34], [.20, 56], [.42, 69], [.61, 61], [.80, 37], [.95, 12], [1, .8]], t), 1.05);
+    for (let i = 0; i < 8; i++) {
+      const phi = i * TAU / 8;
+      onTube('cream', 'tail-flow', tail,
+        t => mix(.015 + .035 * Math.sin(i) ** 2, .990 - .015 * Math.cos(i) ** 2, t),
+        t => phi + .36 * Math.sin(PI * t) + .40 * t, IVORY, 40);
+    }
+    for (let zone = 0; zone < 4; zone++) for (let i = 0; i < 12; i++) {
+      const phi = i * TAU / 12 + zone * .35, start = .005 + zone * .215 + .025 * Math.sin(i * 1.8) ** 2;
+      const end = Math.min(.997, start + .36);
+      onTube(zone > 1 ? 'cream' : 'fox', zone > 1 ? 'tail-tip-fur' : 'tail-fur', tail,
+        t => mix(start, end, t), t => phi + .60 * Math.sin(PI * t) + .35 * t, zone > 1 ? SNOW : IVORY);
+    }
+    for (let row = 0; row < 43; row++) {
+      const start = .025 + row * .022;
+      onTube(row > 7 ? 'cream' : 'fox', 'tail-overlap', tail,
+        t => Math.min(.991, start + .021 * Math.sin(TAU * t)),
+        t => mix(-.25 + row * .39, TAU - .25 + row * .39, t), row > 7 ? SNOW : IVORY, 48);
+    }
 
-    // Nest the head into the shoulders and shorten the torso. These anatomical
-    // adjustments keep the resting pose compact instead of a head on a column.
-    const headParts = new Set(['face-fur', 'head-back', 'crown', 'ear-back', 'inner-ear', 'ear-rim', 'muzzle-fur', 'closed-eye', 'nose', 'smile', 'cheek-blush']);
-    const bodyParts = new Set(['chest', 'flank', 'back', 'haunch']);
-    strands.forEach(s => {
-      if (headParts.has(s.part)) {
-        s.points.forEach(p => { p[0] = -25 + (p[0] + 25) * 1.12; p[1] = 140 + (p[1] - 140) * 1.10 - 43; });
-        s.normals = s.normals.map(n => unit([n[0] / 1.12, n[1] / 1.10, n[2]]));
-      }
-      else if (bodyParts.has(s.part)) {
-        s.points.forEach(p => { p[1] = -30 + (p[1] + 30) * .65; });
-        s.normals = s.normals.map(n => unit([n[0], n[1] / .65, n[2]]));
-      }
-    });
-    Object.values(faceLandmarks).forEach(p => { p[0] = -25 + (p[0] + 25) * 1.12; p[1] = 140 + (p[1] - 140) * 1.10 - 43; });
+    // Small almond lids sit directly on the actual skull surface, and rotate
+    // with that surface. No camera-projected eye positions or hollow sockets.
+    const eyeCentres = [];
+    for (const side of [-1, 1]) {
+      const xCentre = side * 38;
+      const eyePoint = (t, lower = false, inset = 0) => {
+        const x = xCentre + mix(-16 + inset, 16 - inset, t);
+        const y = 12 + side * .14 * (x - xCentre) + (lower ? -1.7 : 3.7) * Math.sin(PI * t);
+        const n = frontNormal(HEAD, x, y);
+        return headPoint(add(front(HEAD, x, y), mul(n, 2.6)));
+      };
+      const eyeNormal = (t, lower = false, inset = 0) => {
+        const x = xCentre + mix(-16 + inset, 16 - inset, t);
+        const y = 12 + side * .14 * (x - xCentre) + (lower ? -1.7 : 3.7) * Math.sin(PI * t);
+        return headVector(frontNormal(HEAD, x, y));
+      };
+      emit('eye', 'almond-upper-lid', 8, SLATE, t => eyePoint(t), t => eyeNormal(t), 32);
+      emit('eye', 'almond-lower-lid', 8, SLATE, t => eyePoint(t, true), t => eyeNormal(t, true), 28);
+      eyeCentres.push(headPoint(front(HEAD, xCentre, 12)));
+    }
+    for (let ring = 0; ring < 2; ring++) {
+      const rx = 5.7 - ring * 1.8, ry = 3.6 - ring * 1.1;
+      emit('eye', 'nose', 8, SLATE, t => {
+        const a = t * TAU;
+        return headPoint([rx * Math.cos(a) * (1 + .10 * Math.sin(a)), -21.6 + ry * Math.sin(a), muzzleEnd + 1 + 1.2 * Math.cos(a) ** 2]);
+      }, () => headVector([0, .12, 1]), 36);
+    }
+    for (const side of [-1, 1]) {
+      const phi = side > 0 ? -.43 : PI + .43;
+      emit('eye', 'muzzle-seam', 7, SLATE,
+        t => {
+          const u = mix(.985, .715, t), n = muzzleNormal(u, phi);
+          return headPoint(add(muzzleSurface(u, phi), mul(n, 1.3)));
+        }, t => headVector(muzzleNormal(mix(.985, .715, t), phi)), 28);
+    }
 
-    // Normalize the compact sculpture as a whole. Transform normals with the
-    // inverse scale so surface-attached text retains its orientation in 3D.
-    const bounds = [[Infinity, -Infinity], [Infinity, -Infinity], [Infinity, -Infinity]];
-    strands.forEach(s => s.points.forEach(p => p.forEach((v, k) => {
-      bounds[k][0] = Math.min(bounds[k][0], v); bounds[k][1] = Math.max(bounds[k][1], v);
-    })));
-    const center = bounds.map(b => (b[0] + b[1]) * .5);
-    const xyScale = 1.52, depthScale = Math.min(1, 300 / (bounds[2][1] - bounds[2][0]));
-    const transformPoint = p => [(p[0] - center[0]) * xyScale, (p[1] - center[1]) * xyScale + 5, (p[2] - center[2]) * depthScale];
-    strands.forEach(s => {
-      s.points = s.points.map(p => transformPoint(p).map(v => Math.round(v * 10000) / 10000));
-      s.normals = s.normals.map(n => unit([n[0] / xyScale, n[1] / xyScale, n[2] / depthScale]).map(v => Math.round(v * 1000000) / 1000000));
-    });
-    // Optional metadata does not change the strand schema or enumeration.
+    // A shared translation and uniform fit preserve surface normals and give
+    // the broader, shorter-legged anatomy comparable presence to the flower.
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const s of strands) for (const p of s.points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
+    const offset = min.map((v, k) => -(v + max[k]) / 2);
+    const scale = Math.min(610 / (max[1] - min[1]), 510 / (max[0] - min[0]), 320 / (max[2] - min[2]));
+    for (const s of strands) for (const p of s.points) for (let k = 0; k < 3; k++) p[k] = (p[k] + offset[k]) * scale;
     Object.defineProperty(strands, 'faceMetadata', { value: {
-      ...Object.fromEntries(Object.entries(faceLandmarks).map(([key, p]) => [key, transformPoint(p)])),
-      eyeStrandsPerSide: 3, featureWordsPerStrand: 2,
-      defaultYaw: -.25, defaultPitch: -.08,
-      note: 'Eyes follow the actual head surface and surface normal; no camera-specific holes.'
+      style: 'graceful-white-fox-spirit', defaultYaw: -.25, defaultPitch: -.08,
+      eyeCentres: eyeCentres.map(p => mul(add(p, offset), scale)), nose: mul(add(headPoint([0, -21.6, muzzleEnd + 2]), offset), scale),
+      headYaw, headPitch, headRoll, headScale, offset, scale, allFeaturesOnSurfaces: true
     }, enumerable: false });
     return strands;
   };
@@ -2050,9 +2014,11 @@ const LANGUAGES = [
       if (p.a * p.d - p.b * p.c < 0) { p.c = -p.c; p.d = -p.d; }
       const depth = clamp((v[2] + 380) / 680, .18, 1), kind = binding.strand.kind;
       let gain = kind === 'stem' || kind === 'leaf' ? 1.18 : kind === 'sepal' ? .78 : kind === 'eye' ? 1.4 : 1;
-      if (type === 'fox' && kind !== 'eye') {
+      if (type === 'fox') {
         const facing = rotate(...normal)[2];
-        gain *= .27 + .73 * smooth((facing + .18) / 1.18);
+        // Surface-attached facial words fade naturally on the far cheek.
+        gain *= kind === 'eye' ? smooth((facing - .10) / .45)
+          : .27 + .73 * smooth((facing + .18) / 1.18);
       }
       p.alpha = clamp((.23 + .68 * depth) * (g * target[9] + (1 - g) * (.43 + p.seed * .27)) * mix(1, gain, g));
       if (p.featured) p.alpha = clamp(p.alpha * 1.16);
